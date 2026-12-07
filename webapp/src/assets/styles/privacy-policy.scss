@@ -20,6 +20,12 @@
   }
 }
 
+// Contents links: the navbar's default grey is 6.65:1 on the page background;
+// $secondary is 8.00:1 (1.4.6).
+.navbar-nav.navbar-nav-scroll {
+  --bs-nav-link-color: #{$secondary};
+}
+
 .community-driven-container-radius {
   border-radius: 25px;
 }

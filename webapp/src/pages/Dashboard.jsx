@@ -14,6 +14,7 @@ import externalLinks from "../modules/externalLinks";
 import readOnlyReason from "../modules/readOnlyReason";
 import useAsyncFetch from "../shared/react/useAsyncFetch";
 import useUser from "../state/useUser";
+import clsx from "clsx";
 import isEmpty from "lodash/isEmpty";
 import React from "react";
 import Button from "react-bootstrap/Button";
@@ -163,18 +164,39 @@ function TopAlerts({ dashboard }) {
 
 function ProgramCard({ name, description, image, periodEnd, appLink, appLinkText }) {
   const ImageComp = appLink ? Link : "div";
-  const HeaderComp = appLink ? RLink : React.Fragment;
+  const titleId = React.useId();
+  const titleClass = "fs-5 border border-2 border-dark rounded-2 bg-white py-2 px-3";
+  const titlePositionClass = "position-absolute program-card-title";
   return (
-    <div className="position-relative bg-primary rounded-2 p-3 pt-5 mt-4 w-100">
-      <HeaderComp to={appLink}>
-        {/* h3 since program cards are under the (visually hidden) 'Programs' h2. */}
+    // An article named by its heading, so screen readers announce where each
+    // program starts and ends and which one it is (1.3.1).
+    <article
+      aria-labelledby={titleId}
+      className="position-relative bg-primary rounded-2 p-3 pt-5 mt-4 w-100"
+    >
+      {/* h3 since program cards are under the (visually hidden) 'Programs' h2. */}
+      {appLink ? (
+        // The link is the positioned box and the heading sits inside it. When the
+        // heading was positioned instead, the link had no size of its own and its
+        // focus ring was a zero-width line hidden behind the image (2.4.7, 2.4.11).
+        <RLink
+          to={appLink}
+          className={clsx(titlePositionClass, "d-block text-decoration-none")}
+          style={{ zIndex: 1 }}
+        >
+          <h3 id={titleId} className={clsx(titleClass, "mb-0")}>
+            {name}
+          </h3>
+        </RLink>
+      ) : (
         <h3
-          className="fs-5 border border-2 border-dark rounded-2 bg-white py-2 px-3 position-absolute program-card-title"
+          id={titleId}
+          className={clsx(titleClass, titlePositionClass)}
           style={{ zIndex: 1 }}
         >
           {name}
         </h3>
-      </HeaderComp>
+      )}
       <ImageComp
         to={appLink}
         className="flex-shrink-0 overflow-hidden position-relative"
@@ -209,6 +231,6 @@ function ProgramCard({ name, description, image, periodEnd, appLink, appLinkText
           <i className="bi bi-arrow-right-circle-fill ms-1" aria-hidden="true"></i>
         </Button>
       )}
-    </div>
+    </article>
   );
 }

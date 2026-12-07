@@ -1,5 +1,6 @@
 import api from "../api";
 import BackBreadcrumb from "../components/BackBreadcrumb.jsx";
+import DropdownItem from "../components/DropdownItem";
 import FormButtons from "../components/FormButtons";
 import FormError from "../components/FormError";
 import ModalHeader from "../components/ModalHeader";
@@ -49,6 +50,7 @@ function ChargeableCashBalance() {
   const [error, setError] = useError();
   const screenLoader = useScreenLoader();
   const showConfirm = useToggle(false);
+  const confirmTitleId = React.useId();
 
   if (!user.chargeableCashBalance) {
     return null;
@@ -83,9 +85,14 @@ function ChargeableCashBalance() {
           {t("payments.negative_balance_action", { amount: balance })}
         </Button>
       </Card.Body>
-      <Modal show={showConfirm.isOn} onHide={showConfirm.turnOff} centered>
+      <Modal
+        show={showConfirm.isOn}
+        onHide={showConfirm.turnOff}
+        centered
+        aria-labelledby={confirmTitleId}
+      >
         <ModalHeader closeButton>
-          <Modal.Title as="h5">
+          <Modal.Title id={confirmTitleId} as="h5">
             {t("payments.confirm_pay_title", { amount: balance })}
           </Modal.Title>
         </ModalHeader>
@@ -124,7 +131,7 @@ function BankAccountsCard({ instruments }) {
           {bankAccounts.map((ba) => (
             <InstrumentLine key={ba.id} instrument={ba} />
           ))}
-          <hr className="my-4" />
+          <hr className="my-4" aria-hidden="true" />
           <Button variant="outline-primary" href="/link-bank-account" as={RLink}>
             {t("payments.link_another_bank_account")}
           </Button>
@@ -186,14 +193,15 @@ function InstrumentLine({ instrument }) {
               {t("payments.funds")}
             </Button>
           ) : (
-            <Button
-              variant="outline-secondary"
-              size="sm"
-              disabled
-              className="mb-2 funding-card-border-radius text-nowrap opacity-0"
+            // An invisible spacer that keeps the row the height it has with the funds
+            // button. It was a disabled button, which assistive technology saw as a
+            // button with no name (4.1.2); a span styled the same way is not exposed.
+            <span
+              aria-hidden="true"
+              className="btn btn-outline-secondary btn-sm mb-2 funding-card-border-radius text-nowrap opacity-0 pe-none"
             >
               &nbsp;
-            </Button>
+            </span>
           )}
           <div>
             <InstrumentStatus instrument={instrument} />
@@ -221,7 +229,8 @@ function InstrumentStatus({ instrument }) {
     locKey = "payments.payment_account_verified";
   } else if (instrument.status === "unverified") {
     icon = "bi-stopwatch";
-    color = "text-warning";
+    // Not text-warning: that yellow is 1.63:1 on the white card (1.4.3).
+    color = "funding-status-pending";
     locKey = "payments.payment_account_pending";
   } else {
     return;
@@ -235,10 +244,12 @@ function InstrumentStatus({ instrument }) {
 }
 
 function DeleteInstrument({ instrument, apiMethod, showDelete }) {
+  const toggleRef = React.useRef(null);
   return (
     <>
       <Dropdown as="span">
         <Dropdown.Toggle
+          ref={toggleRef}
           variant="link"
           className="p-0 ms-2 text-muted a11y-target-min"
           size="sm"
@@ -247,24 +258,28 @@ function DeleteInstrument({ instrument, apiMethod, showDelete }) {
           <i className="bi bi-gear-fill" aria-hidden="true"></i>
         </Dropdown.Toggle>
         <Dropdown.Menu align="end">
-          <Dropdown.Item className="text-danger" onClick={showDelete.turnOn}>
+          <DropdownItem className="text-danger" onClick={showDelete.turnOn}>
             {t("payments.unlink_account")}
-          </Dropdown.Item>
+          </DropdownItem>
         </Dropdown.Menu>
       </Dropdown>
       <DeleteInstrumentModal
         instrument={instrument}
         apiMethod={apiMethod}
         toggle={showDelete}
+        // The menu item that opened the dialog is gone once the menu closes, so
+        // focus would be lost when the dialog closes. Send it to the options button.
+        onExited={() => toggleRef.current?.focus()}
       />
     </>
   );
 }
 
-function DeleteInstrumentModal({ instrument, apiMethod, toggle }) {
+function DeleteInstrumentModal({ instrument, apiMethod, toggle, onExited }) {
   const { user, setUser } = useUser();
   const [error, setError] = useError();
   const screenLoader = useScreenLoader();
+  const titleId = React.useId();
 
   function submitDelete(e) {
     screenLoader.turnOn();
@@ -276,9 +291,17 @@ function DeleteInstrumentModal({ instrument, apiMethod, toggle }) {
   }
 
   return (
-    <Modal show={toggle.isOn} onHide={toggle.turnOff} centered>
+    <Modal
+      show={toggle.isOn}
+      onHide={toggle.turnOff}
+      onExited={onExited}
+      centered
+      aria-labelledby={titleId}
+    >
       <ModalHeader closeButton>
-        <Modal.Title as="h5">{t("payments.unlink_account")}</Modal.Title>
+        <Modal.Title id={titleId} as="h5">
+          {t("payments.unlink_account")}
+        </Modal.Title>
       </ModalHeader>
       <Modal.Body>
         <p>{t("payments.unlink_account_question")}</p>
@@ -309,7 +332,15 @@ function CardsCard({ instruments }) {
       {cards.length === 0 ? (
         <>
           <Card.Text>{t("payments.no_cards_warning")}</Card.Text>
-          <Button variant="outline-primary" href="/add-card" as={RLink}>
+          <Button
+            variant="outline-primary"
+            href="/add-card"
+            as={RLink}
+            // Buttons are shown in capitals through CSS, and VoiceOver spells short
+            // capitalised words like ADD letter by letter. The name is the same text
+            // without the capitals, so it is read as words.
+            aria-label={t("payments.add_card")}
+          >
             {t("payments.add_card")}
           </Button>
         </>
@@ -318,8 +349,13 @@ function CardsCard({ instruments }) {
           {cards.map((c) => (
             <InstrumentLine key={c.id} instrument={c} />
           ))}
-          <hr className="my-4" />
-          <Button variant="outline-primary" href="/add-card" as={RLink}>
+          <hr className="my-4" aria-hidden="true" />
+          <Button
+            variant="outline-primary"
+            href="/add-card"
+            as={RLink}
+            aria-label={t("payments.add_another_card")}
+          >
             {t("payments.add_another_card")}
           </Button>
         </>

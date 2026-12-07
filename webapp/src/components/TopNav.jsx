@@ -27,7 +27,9 @@ export default function TopNav() {
     <Navbar
       ref={setTopNav}
       aria-label={t("nav.main")}
-      className="pt-1 pb-0"
+      // When the menu is open it can be taller than the screen, so it scrolls
+      // (see .navbar-menu-open) rather than leaving items out of reach.
+      className={clsx("pt-1 pb-0", expanded && "navbar-menu-open")}
       bg={user?.adminMember ? "danger" : "primary"}
       expand={false}
       // Dark text on the gold bar (9.29:1); keep light text on the red admin bar.
@@ -65,14 +67,16 @@ export default function TopNav() {
 
         <Navbar.Toggle
           className={clsx(expanded && "expanded")}
-          label={t("nav.toggle_navigation")}
+          label={expanded ? t("nav.close_navigation") : t("nav.toggle_navigation")}
+          aria-expanded={expanded}
+          aria-controls={MENU_ID}
         >
           <div className="navbar-toggler-icon-bar" />
           <div className="navbar-toggler-icon-bar" />
           <div className="navbar-toggler-icon-bar" />
         </Navbar.Toggle>
       </Container>
-      <Navbar.Collapse className="navbar-collapse nav-collapse">
+      <Navbar.Collapse id={MENU_ID} className="navbar-collapse nav-collapse">
         <Container className="mb-3">
           <div className="d-flex justify-content-end mt-2">
             <div className="d-flex flex-column">
@@ -105,6 +109,8 @@ export default function TopNav() {
     </Navbar>
   );
 }
+
+const MENU_ID = "nav-menu";
 
 const LANGUAGE_LABEL_KEYS = { en: "common.in_english", es: "common.in_spanish" };
 
@@ -173,60 +179,72 @@ function ReadingComfortSwitch({ className }) {
 function AuthedUserButtons({ className, user, onCollapse }) {
   return (
     <>
-      <h2 className="visually-hidden">{t("nav.menu_heading")}</h2>
-      <NavLinkButton
-        href="/dashboard"
-        icon="house-door-fill"
-        label={t("titles.dashboard")}
-        className={className}
-        onNoChangeClick={onCollapse}
-      />
-      {user.showPrivateAccounts && (
+      <h2 id="nav-menu-heading" className="visually-hidden">
+        {t("nav.menu_heading")}
+      </h2>
+      {/* A real list, so screen readers say how many items the menu has (1.3.1).
+      role="list" keeps that in Safari, which drops it for unstyled lists. */}
+      <ul
+        role="list"
+        aria-labelledby="nav-menu-heading"
+        className="list-unstyled d-flex flex-column mb-0"
+      >
         <NavLinkButton
-          href="/private-accounts"
-          icon="incognito"
-          label={t("titles.private_accounts")}
+          href="/dashboard"
+          icon="house-door-fill"
+          label={t("titles.dashboard")}
+          className={className}
           onNoChangeClick={onCollapse}
         />
-      )}
-      <NavLinkButton
-        href="/funding"
-        icon="wallet-fill"
-        label={t("payments.payment_methods")}
-        onNoChangeClick={onCollapse}
-      />
-      <NavLinkButton
-        href="/ledgers"
-        icon="clock-history"
-        label={t("payments.ledger_transactions")}
-        onNoChangeClick={onCollapse}
-      />
-      <NavLinkButton
-        href="/order-history"
-        icon="cart4"
-        label={t("titles.order_history")}
-        onNoChangeClick={onCollapse}
-      />
-      <NavLinkButton
-        href="/trips"
-        icon="scooter"
-        label={t("titles.trips")}
-        onNoChangeClick={onCollapse}
-      />
-      <NavLinkButton
-        href="/preferences"
-        icon="gear-fill"
-        label={t("titles.preferences")}
-        onNoChangeClick={onCollapse}
-      />
-      <Button
-        onClick={signOut}
-        variant="outline-danger"
-        className="nav-menu-button text-start mt-2"
-      >
-        <i className="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
-        {t("common.logout")}
-      </Button>
+        {user.showPrivateAccounts && (
+          <NavLinkButton
+            href="/private-accounts"
+            icon="incognito"
+            label={t("titles.private_accounts")}
+            onNoChangeClick={onCollapse}
+          />
+        )}
+        <NavLinkButton
+          href="/funding"
+          icon="wallet-fill"
+          label={t("payments.payment_methods")}
+          onNoChangeClick={onCollapse}
+        />
+        <NavLinkButton
+          href="/ledgers"
+          icon="clock-history"
+          label={t("payments.ledger_transactions")}
+          onNoChangeClick={onCollapse}
+        />
+        <NavLinkButton
+          href="/order-history"
+          icon="cart4"
+          label={t("titles.order_history")}
+          onNoChangeClick={onCollapse}
+        />
+        <NavLinkButton
+          href="/trips"
+          icon="scooter"
+          label={t("titles.trips")}
+          onNoChangeClick={onCollapse}
+        />
+        <NavLinkButton
+          href="/preferences"
+          icon="gear-fill"
+          label={t("titles.preferences")}
+          onNoChangeClick={onCollapse}
+        />
+        <li className="d-flex flex-column">
+          <Button
+            onClick={signOut}
+            variant="outline-danger"
+            className="nav-menu-button text-start mt-2"
+          >
+            <i className="bi bi-box-arrow-right me-2" aria-hidden="true"></i>
+            {t("common.logout")}
+          </Button>
+        </li>
+      </ul>
       <LanguageButtons className="mt-3" />
     </>
   );
@@ -247,22 +265,27 @@ function NavLinkButton({ href, className, icon, label, onNoChangeClick }) {
     <i className="bi bi-caret-right me-2" aria-hidden="true"></i>
   );
   return (
-    <Button
-      href={href}
-      variant="outline-primary"
-      className={clsx("nav-menu-button text-start d-flex align-items-center", className)}
-      as={RLink}
-      onClick={handleClick}
-      aria-current={isAtHref ? "page" : undefined}
-    >
-      {hereIcon}
-      <i
-        className={`me-2 bi bi-${icon}`}
-        style={{ fontSize: "120%" }}
-        aria-hidden="true"
-      ></i>
-      {label}
-    </Button>
+    <li className="d-flex flex-column">
+      <Button
+        href={href}
+        variant="outline-primary"
+        className={clsx(
+          "nav-menu-button text-start d-flex align-items-center",
+          className
+        )}
+        as={RLink}
+        onClick={handleClick}
+        aria-current={isAtHref ? "page" : undefined}
+      >
+        {hereIcon}
+        <i
+          className={`me-2 bi bi-${icon}`}
+          style={{ fontSize: "120%" }}
+          aria-hidden="true"
+        ></i>
+        {label}
+      </Button>
+    </li>
   );
 }
 

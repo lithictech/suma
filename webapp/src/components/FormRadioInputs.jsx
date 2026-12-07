@@ -44,6 +44,7 @@ export default function FormRadioInputs({
   const message = useValidationError(name, errors, registerOptions, {
     required: "forms.invalid_required",
   });
+  const feedbackId = `${name}-feedback`;
   const body = (
     <>
       {description}
@@ -62,12 +63,22 @@ export default function FormRadioInputs({
           // but to draw more attention to it, we highlight the label and the tooltip
           // below the checkboxes.
           isInvalid={!!message}
+          // Say a choice is required, and describe each radio by the error when it
+          // shows. Before, the error was only red text after the group (1.3.1, 3.3.1).
+          required={required || undefined}
+          aria-describedby={message ? feedbackId : undefined}
           checked={selected === id}
           onChange={onChange}
           {...rest}
         />
       ))}
-      <Form.Control.Feedback type="invalid" className={message ? "d-block" : "d-none"}>
+      <Form.Control.Feedback
+        id={feedbackId}
+        type="invalid"
+        // Polite live region, so the error is announced when it appears (4.1.3).
+        aria-live="polite"
+        className={message ? "d-block" : "d-none"}
+      >
         {message}
       </Form.Control.Feedback>
       {text && <FormText>{text}</FormText>}
@@ -77,7 +88,7 @@ export default function FormRadioInputs({
     return body;
   }
   return (
-    <fieldset>
+    <fieldset aria-describedby={message ? feedbackId : undefined}>
       <legend className={legendClassName}>{legend}</legend>
       {body}
     </fieldset>
