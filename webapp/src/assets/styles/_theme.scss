@@ -249,6 +249,20 @@ a:focus-visible,
   box-shadow: 0 0 0 2px #fff;
 }
 
+// A stretched link covers its card through ::after, and is often named by
+// hidden text only, so the link box itself has no size and its outline could
+// not be seen. Draw the indicator on the area the link covers instead (2.4.7).
+.stretched-link:focus-visible {
+  outline: none;
+  box-shadow: none;
+
+  &::after {
+    outline: 2px solid $primary-dark;
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 4px #fff;
+  }
+}
+
 .card-header {
   background-color: $light-darker;
 }

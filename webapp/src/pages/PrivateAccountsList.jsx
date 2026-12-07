@@ -29,6 +29,7 @@ export default function PrivateAccountsList() {
   });
 
   const [modalAccount, setModalAccount] = React.useState(null);
+  const modalTitleId = React.useId();
 
   useMountEffect(() => {
     // It's important that we dismiss the modal when the page loses focus.
@@ -62,10 +63,14 @@ export default function PrivateAccountsList() {
         <PageHeading>{t("titles.private_accounts")}</PageHeading>
         <p className="text-secondary">{t("private_accounts.intro")}</p>
       </LayoutContainer>
-      <hr className="my-4" />
-      <Modal show={!!modalAccount} onHide={() => setModalAccount(null)}>
+      <hr className="my-4" aria-hidden="true" />
+      <Modal
+        show={!!modalAccount}
+        onHide={() => setModalAccount(null)}
+        aria-labelledby={modalTitleId}
+      >
         <ModalHeader closeButton>
-          <Modal.Title>
+          <Modal.Title id={modalTitleId}>
             {t("private_accounts.help_title", {
               vendorName: modalAccount?.vendorName,
             })}
@@ -137,7 +142,10 @@ function PrivateAccount({ account, onHelp }) {
         style={{ maxWidth: "100%" }}
       />
       <p>{dt(account.uiStateV1.descriptionText)}</p>
-      <Stack direction="horizontal" gap={2}>
+      {/* Kept within the card and allowed to wrap: with long labels ("Reconectar
+      app") on a narrow screen the row was wider than the card and the page
+      scrolled sideways (1.4.10). */}
+      <Stack direction="horizontal" gap={2} className="mw-100 flex-wrap">
         {showHelp && (
           <Button variant="link" className="flex-grow-1" onClick={() => onHelp()}>
             {t("common.help")}
@@ -148,6 +156,8 @@ function PrivateAccount({ account, onHelp }) {
           as={RLink}
           to={`/private-account/${account.id}`}
           className={"flex-grow-1"}
+          // Read as words, not as the capitals shown ("A-P-P"); see Funding.jsx.
+          aria-label={t(actionLocKey)}
         >
           {t(actionLocKey)}
         </Button>

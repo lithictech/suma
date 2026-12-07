@@ -69,7 +69,8 @@ export default function FoodCartWidget({ product, size, onQuantityChange }) {
               btnClasses,
               size === "sm" && "p-1",
               size === "lg" && "p-2",
-              "text-nowrap"
+              // One line where it fits; wraps on very narrow screens (1.4.10).
+              "food-cart-widget-btn"
             )}
             disabled={quantity === 0}
             onClick={quantity > 0 ? () => handleQuantityChange(0) : noop}
@@ -101,7 +102,9 @@ export default function FoodCartWidget({ product, size, onQuantityChange }) {
             <Button
               onClick={() => handleQuantityChange(quantity - 1)}
               className={btnClasses}
-              title={t("food.remove_from_cart")}
+              // Same text as the name, so screen readers do not read it a second
+              // time as a description.
+              title={t("food.remove_from_cart_named", { name })}
             >
               <img
                 src={subtractIcon}
@@ -136,7 +139,7 @@ export default function FoodCartWidget({ product, size, onQuantityChange }) {
           onClick={() => handleQuantityChange(quantity + 1)}
           className={btnClasses}
           disabled={quantity === maxQuantity}
-          title={t("food.add_to_cart")}
+          title={t("food.add_to_cart_named", { name })}
         >
           <img src={addIcon} alt={t("food.add_to_cart_named", { name })} width="32px" />
           {size === "lg" && quantity === 0 && (

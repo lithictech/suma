@@ -52,12 +52,15 @@ export default function Food() {
         <h1 className="h2">{t("food.title")}</h1>
         <p className="mb-0">{t("food.intro")}</p>
       </FeaturePageHeader>
-      <hr className="my-4" />
+      <hr className="my-4" aria-hidden="true" />
       <LayoutContainer gutters>
         <h2 className="h4 mb-3">{t("food.current_offerings")}</h2>
-        <Stack gap={3}>
+        {/* role="list" keeps the list semantics in Safari, which drops them for unstyled lists. */}
+        <Stack as="ul" role="list" gap={3} className="list-unstyled mb-0">
           {items.map((it) => (
-            <VendibleCard key={it.id} {...it} />
+            <li key={it.id}>
+              <VendibleCard {...it} />
+            </li>
           ))}
         </Stack>
       </LayoutContainer>
@@ -73,7 +76,7 @@ function OrderHistoryLink() {
   }
   return (
     <>
-      <hr className="my-4" />
+      <hr className="my-4" aria-hidden="true" />
       <LayoutContainer gutters>
         <div className="button-stack">
           <Button variant="outline-primary" href="/order-history" as={RLink}>

@@ -119,7 +119,7 @@ export default function FoodDetails() {
           </Col>
         </Row>
       </LayoutContainer>
-      <hr className="my-4" />
+      <hr className="my-4" aria-hidden="true" />
       <LayoutContainer gutters>
         <Row>
           <h2 className="h5">{t("food.from_vendor", { vendorName: vendor.name })}</h2>

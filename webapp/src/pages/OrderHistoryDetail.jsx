@@ -34,7 +34,7 @@ export default function OrderHistoryDetail() {
       <LayoutContainer top gutters>
         <BackBreadcrumb back />
       </LayoutContainer>
-      <OrderDetail order={state} setOrder={replaceState} gutters />
+      <OrderDetail order={state} setOrder={replaceState} gutters headingLevel={1} />
     </>
   );
 }

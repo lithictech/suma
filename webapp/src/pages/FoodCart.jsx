@@ -56,7 +56,7 @@ export default function FoodCart() {
           <span className="text-secondary ms-auto">{t("food.price")}</span>
         </Stack>
       </LayoutContainer>
-      <hr className="mt-2 mb-4" />
+      <hr className="mt-2 mb-4" aria-hidden="true" />
       <LayoutContainer gutters>
         {!isEmpty(items) ? (
           <Stack gap={4}>
@@ -77,7 +77,7 @@ export default function FoodCart() {
           <span>{t("food.no_cart_items")}</span>
         )}
       </LayoutContainer>
-      <hr className="my-4" />
+      <hr className="my-4" aria-hidden="true" />
       <LayoutContainer gutters>
         {!isEmpty(items) ? (
           <Stack gap={2} className="align-items-end">
@@ -127,12 +127,18 @@ function CartItem({ offeringId, product, vendor }) {
     images,
   } = product;
   return (
-    <Stack direction="horizontal" gap={3} className="align-items-start">
-      <Link to={`/product/${offeringId}/${productId}`} aria-hidden="true" tabIndex={-1}>
+    <Stack direction="horizontal" gap={3} className="align-items-start cart-item">
+      <Link
+        to={`/product/${offeringId}/${productId}`}
+        className="cart-item-image"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
         <SumaImage image={images[0]} width={100} height={100} variant="dark" />
       </Link>
-      <div>
-        <Link to={`/product/${offeringId}/${productId}`}>
+      <div className="cart-item-body">
+        {/* A block link, so its focus ring wraps the heading inside it (2.4.7). */}
+        <Link to={`/product/${offeringId}/${productId}`} className="d-block">
           <h6 className="mb-2">{dt(name)}</h6>
         </Link>
         <p className="text-secondary mb-2 small">

@@ -121,6 +121,7 @@ export default function FoodCheckout() {
     <>
       <LayoutContainer gutters>
         <BackBreadcrumb back={`/cart/${checkout.offering.id}`} />
+        <h1 className="visually-hidden">{t("food.checkout")}</h1>
       </LayoutContainer>
       <Form noValidate onSubmit={handleSubmit(handleSubmitInner)}>
         {checkout.requiresPaymentInstrument && (
@@ -136,7 +137,7 @@ export default function FoodCheckout() {
                 errors={formState.errors}
               />
             </LayoutContainer>
-            <hr />
+            <hr aria-hidden="true" />
           </>
         )}
         {!isEmpty(checkout.availableFulfillmentOptions) && (
@@ -155,13 +156,13 @@ export default function FoodCheckout() {
                 }
               />
             </LayoutContainer>
-            <hr />
+            <hr aria-hidden="true" />
           </>
         )}
         <LayoutContainer gutters className="my-4">
           <CheckoutItems checkout={checkout} />
         </LayoutContainer>
-        <hr />
+        <hr aria-hidden="true" />
         <LayoutContainer gutters className="my-4">
           <OrderSummary
             checkout={checkout}
@@ -350,7 +351,7 @@ function CheckoutItems({ checkout }) {
       {checkout.items?.map((it, idx) => {
         return (
           <React.Fragment key={it.product.productId}>
-            {idx > 0 && <hr className="my-3" />}
+            {idx > 0 && <hr className="my-3" aria-hidden="true" />}
             <CheckoutItem item={it} />
           </React.Fragment>
         );
@@ -387,7 +388,7 @@ function OrderSummary({ checkout, chosenInstrument, formState }) {
             className="text-success"
           />
         )}
-        <hr className="ms-auto w-25 my-1" />
+        <hr className="ms-auto w-25 my-1" aria-hidden="true" />
         <SummaryLine
           label={t("food.labels.total_before_tax")}
           price={checkout.taxableCost}
@@ -396,7 +397,7 @@ function OrderSummary({ checkout, chosenInstrument, formState }) {
         {checkout.existingFundsAvailable.map(({ amount, name }) => (
           <SummaryLine key={name} label={name} price={amount} subtract credit />
         ))}
-        <hr className="mt-1 mb-2" />
+        <hr className="mt-1 mb-2" aria-hidden="true" />
         {checkout.requiresPaymentInstrument ? (
           <>
             <SummaryLine

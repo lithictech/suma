@@ -28,6 +28,10 @@ export default function MarkdownContent({ languageFile }) {
   const contentKey = `${languageFile}.contents`;
   return (
     <div className="bg-light">
+      {/* Same skip link as PageLayout, which this page does not use (2.4.1). */}
+      <a href="#main" className="visually-hidden-focusable">
+        {loct("common.skip_to_content")}
+      </a>
       <div className="main-container">
         <Helmet>
           <title>{title}</title>

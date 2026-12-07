@@ -318,7 +318,10 @@ const TableOfContentsNav = ({ mobile }) => {
     }
     new ScrollSpy(document.body, {
       target: el,
-      smoothScroll: true,
+      // Not Bootstrap's smooth scroll: it scrolls the page without following the
+      // link, so keyboard and screen reader focus stayed in the contents list
+      // while the page moved (2.4.3). A normal link jump takes focus with it.
+      smoothScroll: false,
       rootMargin: "0px 0px -60%",
     });
   }
@@ -338,7 +341,12 @@ const TableOfContentsNav = ({ mobile }) => {
     >
       {mobile && (
         <Container>
-          <Navbar.Toggle className={clsx(expanded && "expanded")}>
+          <Navbar.Toggle
+            className={clsx(expanded && "expanded")}
+            // react-bootstrap's default name is the English "Toggle navigation".
+            label={t("common.table_of_contents")}
+            aria-expanded={expanded}
+          >
             <i
               className={clsx(
                 "bi bi-card-list fs-1",

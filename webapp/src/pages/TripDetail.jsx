@@ -37,7 +37,7 @@ export default function TripDetail() {
     <div>
       <LayoutContainer className="hstack">
         <BackBreadcrumb back="/trips">
-          <h4 className="mb-0">{dayjs(beganAt).format("ll")}</h4>
+          <h1 className="h4 mb-0">{dayjs(beganAt).format("ll")}</h1>
         </BackBreadcrumb>
       </LayoutContainer>
       <Stack direction="vertical" gap={1} className="align-items-center p-3">
@@ -49,7 +49,7 @@ export default function TripDetail() {
             height={60}
           />
         </div>
-        <Money as="h4" className="mb-0">
+        <Money as="p" className="h4 mb-0">
           {charge.customerCost}
         </Money>
         <p className="mb-0">{t("trips.thanks")}</p>
@@ -60,13 +60,13 @@ export default function TripDetail() {
         <div className="trips-week-divider" />
       )}
       <Stack direction="vertical" gap={3} className="p-3">
-        <h4>{t("trips.your_trip")}</h4>
+        <h2 className="h4">{t("trips.your_trip")}</h2>
         <StartEnd t={beganAt} address={beginAddress} label={t("trips.start")} />
         <StartEnd t={endedAt} address={endAddress} label={t("trips.end")} />
       </Stack>
       <div className="trips-week-divider" />
       <Stack direction="vertical" gap={3} className="p-3">
-        <h4>{t("trips.payment")}</h4>
+        <h2 className="h4">{t("trips.payment")}</h2>
         {charge.lineItems.map(({ memo, amount }) => (
           <Stack key={memo} direction="horizontal" className="justify-content-between">
             <div>{memo}</div>

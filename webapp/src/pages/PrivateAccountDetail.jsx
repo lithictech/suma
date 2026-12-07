@@ -47,7 +47,16 @@ export default function PrivateAccountDetail() {
     default: {},
     pickData: true,
   });
-  const [view, setView] = React.useState(VIEW_STEPS);
+  const [view, setViewInner] = React.useState(VIEW_STEPS);
+  // Each step replaces the whole page content, including the button that was just
+  // pressed, so focus would be lost. After the first change of step, each step
+  // moves focus to its heading, which also makes screen readers announce it (2.4.3).
+  // The first step shown is left to the page-change focus handling in PageLayout.
+  const [focusHeading, setFocusHeading] = React.useState(false);
+  const setView = React.useCallback((v) => {
+    setFocusHeading(true);
+    setViewInner(v);
+  }, []);
 
   if (accountError) {
     return (
@@ -63,21 +72,22 @@ export default function PrivateAccountDetail() {
       </LayoutContainer>
     );
   }
+  const viewProps = { account, setView, focusHeading };
   if (view === VIEW_BALANCE) {
-    return <BalanceView setView={setView} />;
+    return <BalanceView {...viewProps} />;
   } else if (view === VIEW_TERMS) {
-    return <TermsView account={account} setView={setView} />;
+    return <TermsView {...viewProps} />;
   } else if (view === VIEW_LINK) {
-    return <LinkView account={account} setView={setView} />;
+    return <LinkView {...viewProps} />;
   }
-  return <StepsView account={account} setView={setView} />;
+  return <StepsView {...viewProps} />;
 }
 
 /**
  * @param {AnonProxyVendorAccount} account
  * @param setView
  */
-function StepsView({ account, setView }) {
+function StepsView({ account, setView, focusHeading }) {
   const {
     requiresPaymentMethod,
     hasPaymentMethod,
@@ -122,7 +132,11 @@ function StepsView({ account, setView }) {
   }
 
   return (
-    <ProgressContainer progress={20} header={t("private_accounts.view_header_steps")}>
+    <ProgressContainer
+      progress={20}
+      header={t("private_accounts.view_header_steps")}
+      focusHeading={focusHeading}
+    >
       <ul className="list-unstyled mb-0">
         {potentialFirstStep}
         <li>
@@ -155,7 +169,7 @@ function StepsView({ account, setView }) {
  * @param {AnonProxyVendorAccount} account
  * @param setView
  */
-function BalanceView({ setView }) {
+function BalanceView({ setView, focusHeading }) {
   const { user, setUser } = useUser();
   const [error, setError] = useError();
   const screenLoader = useScreenLoader();
@@ -177,7 +191,11 @@ function BalanceView({ setView }) {
   const balance = scaleMoney(user.chargeableCashBalance, -1);
 
   return (
-    <ProgressContainer progress={40} header={t("private_accounts.checklist_pay_balance")}>
+    <ProgressContainer
+      progress={40}
+      header={t("private_accounts.checklist_pay_balance")}
+      focusHeading={focusHeading}
+    >
       <div>{t("private_accounts.pay_balance_explanation", { amount: balance })}</div>
       <FormError error={error} noMargin />
       <FormButtons
@@ -200,9 +218,13 @@ function BalanceView({ setView }) {
  * @param {AnonProxyVendorAccount} account
  * @param setView
  */
-function TermsView({ account, setView }) {
+function TermsView({ account, setView, focusHeading }) {
   return (
-    <ProgressContainer progress={60} header={t("private_accounts.view_header_terms")}>
+    <ProgressContainer
+      progress={60}
+      header={t("private_accounts.view_header_terms")}
+      focusHeading={focusHeading}
+    >
       {dt(account.uiStateV1.termsText)}
       <FormButtons
         margin={0}
@@ -224,7 +246,7 @@ function TermsView({ account, setView }) {
  * @param {AnonProxyVendorAccount} account
  * @param setView
  */
-function LinkView({ account, setView }) {
+function LinkView({ account, setView, focusHeading }) {
   const pollingController = React.useRef(new AbortController());
   const [buttonStatus, setButtonStatus] = React.useState(LINKBTN_INITIAL);
   const [error, setError] = useError(null);
@@ -304,6 +326,8 @@ function LinkView({ account, setView }) {
   } else {
     primaryBtnProps = {
       children: t("private_accounts.linkview_link_app"),
+      // Read as words, not as the capitals shown ("A-P-P"); see Funding.jsx.
+      "aria-label": t("private_accounts.linkview_link_app"),
       variant: "primary",
       onClick: handleInitialClick,
     };
@@ -317,6 +341,7 @@ function LinkView({ account, setView }) {
     <ProgressContainer
       progress={buttonStatus === LINKBTN_SENT ? 100 : 80}
       header={t("private_accounts.view_header_link")}
+      focusHeading={focusHeading}
     >
       {t("private_accounts.linkview_instructions")}
       <Alert variant={alertVariant} show={!!alertVariant} className="mb-0">
@@ -350,13 +375,24 @@ const LINKBTN_SENT = "link-sent";
  * @param {AnonProxyVendorAccount} account
  * @param {string} header
  * @param {number} progress
+ * @param {boolean=} focusHeading Move focus to the heading when this step appears.
  * @param children
  */
-function ProgressContainer({ header, progress, children }) {
+function ProgressContainer({ header, progress, focusHeading, children }) {
+  const headingRef = React.useRef(null);
+  React.useEffect(() => {
+    if (focusHeading) {
+      headingRef.current?.focus();
+    }
+    // Only when the step appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <LayoutContainer gutters className="d-flex flex-column gap-4">
       <ProgressBar now={progress} variant="info" className="mt-3" />
-      <h2 className="mb-0">{header}</h2>
+      <h1 ref={headingRef} tabIndex={-1} className="h2 mb-0">
+        {header}
+      </h1>
       {children}
     </LayoutContainer>
   );
