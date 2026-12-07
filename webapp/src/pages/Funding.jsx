@@ -1,5 +1,6 @@
 import api from "../api";
 import BackBreadcrumb from "../components/BackBreadcrumb.jsx";
+import DropdownItem from "../components/DropdownItem";
 import FormButtons from "../components/FormButtons";
 import FormError from "../components/FormError";
 import ModalHeader from "../components/ModalHeader";
@@ -192,14 +193,15 @@ function InstrumentLine({ instrument }) {
               {t("payments.funds")}
             </Button>
           ) : (
-            <Button
-              variant="outline-secondary"
-              size="sm"
-              disabled
-              className="mb-2 funding-card-border-radius text-nowrap opacity-0"
+            // An invisible spacer that keeps the row the height it has with the funds
+            // button. It was a disabled button, which assistive technology saw as a
+            // button with no name (4.1.2); a span styled the same way is not exposed.
+            <span
+              aria-hidden="true"
+              className="btn btn-outline-secondary btn-sm mb-2 funding-card-border-radius text-nowrap opacity-0 pe-none"
             >
               &nbsp;
-            </Button>
+            </span>
           )}
           <div>
             <InstrumentStatus instrument={instrument} />
@@ -227,7 +229,8 @@ function InstrumentStatus({ instrument }) {
     locKey = "payments.payment_account_verified";
   } else if (instrument.status === "unverified") {
     icon = "bi-stopwatch";
-    color = "text-warning";
+    // Not text-warning: that yellow is 1.63:1 on the white card (1.4.3).
+    color = "funding-status-pending";
     locKey = "payments.payment_account_pending";
   } else {
     return;
@@ -255,9 +258,9 @@ function DeleteInstrument({ instrument, apiMethod, showDelete }) {
           <i className="bi bi-gear-fill" aria-hidden="true"></i>
         </Dropdown.Toggle>
         <Dropdown.Menu align="end">
-          <Dropdown.Item className="text-danger" onClick={showDelete.turnOn}>
+          <DropdownItem className="text-danger" onClick={showDelete.turnOn}>
             {t("payments.unlink_account")}
-          </Dropdown.Item>
+          </DropdownItem>
         </Dropdown.Menu>
       </Dropdown>
       <DeleteInstrumentModal

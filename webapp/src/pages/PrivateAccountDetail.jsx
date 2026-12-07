@@ -389,7 +389,16 @@ function ProgressContainer({ header, progress, focusHeading, children }) {
   }, []);
   return (
     <LayoutContainer gutters className="d-flex flex-column gap-4">
-      <ProgressBar now={progress} variant="info" className="mt-3" />
+      <ProgressBar className="mt-3">
+        {/* A child bar, so the name lands on the element with the progressbar
+        role and not on its wrapper (4.1.2). */}
+        <ProgressBar
+          isChild
+          now={progress}
+          variant="info"
+          aria-label={t("private_accounts.progress_label")}
+        />
+      </ProgressBar>
       <h1 ref={headingRef} tabIndex={-1} className="h2 mb-0">
         {header}
       </h1>

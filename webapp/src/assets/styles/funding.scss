@@ -17,3 +17,9 @@
   width: 32%;
   margin-left: 1.5%;
 }
+
+// "Pending" status of a payment account: a dark amber, 7.1:1 on the white card
+// (1.4.3, 1.4.6). Bootstrap's warning yellow is 1.63:1 there.
+.funding-status-pending {
+  color: #7a4f00;
+}
