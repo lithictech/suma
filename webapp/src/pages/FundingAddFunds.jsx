@@ -35,6 +35,7 @@ export default function FundingAddFunds() {
   const [amountCents, setAmountCents] = React.useState(0);
   const [selectedCurrencyCode] = React.useState("");
   const showConfirm = useToggle(false);
+  const confirmTitleId = React.useId();
 
   const {
     state: currenciesResp,
@@ -180,12 +181,21 @@ export default function FundingAddFunds() {
             disabled: !amountCents,
             style: { minWidth: 120 },
             children: amountCents ? addAmountLabel : t("forms.add_funds"),
+            // Read as words, not as the capitals shown ("A-D-D"); see Funding.jsx.
+            "aria-label": amountCents ? addAmountLabel : t("forms.add_funds"),
           }}
         />
       </Form>
-      <Modal show={showConfirm.isOn} onHide={showConfirm.turnOff} centered>
+      <Modal
+        show={showConfirm.isOn}
+        onHide={showConfirm.turnOff}
+        centered
+        aria-labelledby={confirmTitleId}
+      >
         <ModalHeader closeButton>
-          <Modal.Title as="h5">{t("payments.confirm_add_funds_title")}</Modal.Title>
+          <Modal.Title id={confirmTitleId} as="h5">
+            {t("payments.confirm_add_funds_title")}
+          </Modal.Title>
         </ModalHeader>
         <Modal.Body>
           <p>

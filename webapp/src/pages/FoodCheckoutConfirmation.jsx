@@ -46,11 +46,13 @@ export default function FoodCheckoutConfirmation() {
   return (
     <>
       <div className="bg-success text-white p-4">
-        <Alert.Heading>{t("food.confirmation_title")}</Alert.Heading>
+        <Alert.Heading as="h1" className="h4">
+          {t("food.confirmation_title")}
+        </Alert.Heading>
         <p className="mb-0">{t("food.confirmation_subtitle")}</p>
       </div>
       <LayoutContainer gutters top>
-        <h4 className="mb-3">{t("food.confirmation_my_order")}</h4>
+        <h2 className="h4 mb-3">{t("food.confirmation_my_order")}</h2>
         {items.map((p, idx) => (
           <Item key={idx} item={p} />
         ))}
@@ -65,18 +67,18 @@ export default function FoodCheckoutConfirmation() {
           <p className="lead">{dt(offering.fulfillmentInstructions)}</p>
         )}
       </LayoutContainer>
-      <hr className="my-4" />
+      <hr className="my-4" aria-hidden="true" />
       {fulfillmentOption && (
         <>
           <LayoutContainer gutters>
-            <h4>{dt(offering.fulfillmentConfirmation)}</h4>
+            <h2 className="h4">{dt(offering.fulfillmentConfirmation)}</h2>
             <p>{dt(fulfillmentOption.description)}</p>
           </LayoutContainer>
-          <hr className="my-4" />
+          <hr className="my-4" aria-hidden="true" />
         </>
       )}
       <LayoutContainer gutters>
-        <h4>{t("food.confirmation_transportation_title")}</h4>
+        <h2 className="h4">{t("food.confirmation_transportation_title")}</h2>
         <p className="mb-0">{t("food.confirmation_transportation_subtitle")}</p>
         <div className="button-stack mt-3 mb-4">
           <Button href="/mobility" as={RLink}>
@@ -85,7 +87,7 @@ export default function FoodCheckoutConfirmation() {
           </Button>
         </div>
       </LayoutContainer>
-      <hr className="my-4" />
+      <hr className="my-4" aria-hidden="true" />
       <LayoutContainer gutters>{t("food.confirmation_help")}</LayoutContainer>
     </>
   );

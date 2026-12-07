@@ -206,23 +206,20 @@ function LedgerLinesTable({ lines, linesLoading }) {
         responsive
         striped
         hover
-        // Named with aria-label rather than a visually hidden caption: the caption
-        // takes part in table layout and shortens the page by a pixel.
-        aria-label={t("payments.ledger_transactions")}
+        // Each row holds one transaction in a single cell, so this is a list, not a
+        // data table: as a table, screen readers repeated one made-up column header
+        // before every row. Keep the table markup for its styling and expose a
+        // named list instead (1.3.1).
+        role="presentation"
         className={clsx(
           "mt-1 table-flush table-borderless",
           linesLoading && "opacity-50"
         )}
       >
-        <thead className="visually-hidden">
-          <tr>
-            <th scope="col">{t("payments.ledger_transactions")}</th>
-          </tr>
-        </thead>
-        <tbody>
+        <tbody role="list" aria-label={t("payments.ledger_transactions")}>
           {lines.map((line) => (
-            <tr key={line.id}>
-              <td className="pt-3 pb-3">
+            <tr key={line.id} role="listitem">
+              <td role="presentation" className="pt-3 pb-3">
                 <div className="d-flex justify-content-between align-items-center gap-3 mb-1">
                   <div>
                     <a

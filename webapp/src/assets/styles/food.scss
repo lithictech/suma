@@ -42,3 +42,26 @@
     white-space: normal;
   }
 }
+
+// Cart rows: the image keeps its size, the middle column takes the space that
+// is left and wraps its text, and the price drops to its own line (still
+// right-aligned) when there is no room beside it. Before, a narrow screen or a
+// wide "Maximum purchased" button squeezed the image and pushed the price off
+// the screen (1.4.10 Reflow). Rows that already fit are laid out as before.
+.cart-item {
+  flex-wrap: wrap;
+}
+
+.cart-item-image {
+  flex-shrink: 0;
+}
+
+.cart-item-body {
+  flex: 1 1 8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .food-cart-widget-btn {
+    white-space: normal;
+  }
+}

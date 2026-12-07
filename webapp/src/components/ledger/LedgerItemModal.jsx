@@ -9,9 +9,20 @@ import Modal from "react-bootstrap/Modal";
 
 export default function LedgerItemModal({ item, onClose }) {
   const { amount, at, opaqueId, usageDetails } = item || {};
+  const titleId = React.useId();
   return (
-    <Modal show={Boolean(item)} onHide={onClose} onExit={onClose} centered>
+    <Modal
+      show={Boolean(item)}
+      onHide={onClose}
+      onExit={onClose}
+      centered
+      aria-labelledby={titleId}
+    >
       <Modal.Body>
+        {/* The dialog has no visible header, so name it with a hidden title (4.1.2). */}
+        <h2 id={titleId} className="visually-hidden">
+          {t("payments.ledger_transaction_detail")}
+        </h2>
         {!isEmpty(item) && (
           <>
             <p className="mt-2 mb-1">

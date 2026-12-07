@@ -164,11 +164,18 @@ function TopAlerts({ dashboard }) {
 function ProgramCard({ name, description, image, periodEnd, appLink, appLinkText }) {
   const ImageComp = appLink ? Link : "div";
   const HeaderComp = appLink ? RLink : React.Fragment;
+  const titleId = React.useId();
   return (
-    <div className="position-relative bg-primary rounded-2 p-3 pt-5 mt-4 w-100">
+    // An article named by its heading, so screen readers announce where each
+    // program starts and ends and which one it is (1.3.1).
+    <article
+      aria-labelledby={titleId}
+      className="position-relative bg-primary rounded-2 p-3 pt-5 mt-4 w-100"
+    >
       <HeaderComp to={appLink}>
         {/* h3 since program cards are under the (visually hidden) 'Programs' h2. */}
         <h3
+          id={titleId}
           className="fs-5 border border-2 border-dark rounded-2 bg-white py-2 px-3 position-absolute program-card-title"
           style={{ zIndex: 1 }}
         >
@@ -209,6 +216,6 @@ function ProgramCard({ name, description, image, periodEnd, appLink, appLinkText
           <i className="bi bi-arrow-right-circle-fill ms-1" aria-hidden="true"></i>
         </Button>
       )}
-    </div>
+    </article>
   );
 }

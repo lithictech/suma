@@ -138,6 +138,29 @@
   }
 }
 
+// The menu's stacked rows sit closer together than 44px, so full-size hit
+// areas overlapped the rows above and below and a tap near an edge could land
+// on the neighbour. Keep each hit area inside its own row: menu buttons use
+// their own height, and the footer text links their text height plus the gap
+// between rows (at least the 24px of 2.5.8). Reaching 44px here needs taller
+// rows, which is the opt-in $a11y-large-option-rows layout.
+.nav-collapse .nav-menu-button::before {
+  min-height: 0;
+}
+
+.nav-collapse a:not(.btn):not(.a11y-target)::before {
+  min-height: calc(100% + #{map-get($spacers, 1)});
+}
+
+// An open menu can be taller than a small or zoomed screen. The bar is
+// sticky, so without its own scrolling the lower items could not be reached
+// or seen when focused (2.4.11 Focus Not Obscured, 1.4.10 Reflow).
+.navbar-menu-open {
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-y: auto;
+}
+
 .nav-collapse {
   background-color: $light;
   border-bottom: $btn-border-width $primary solid;

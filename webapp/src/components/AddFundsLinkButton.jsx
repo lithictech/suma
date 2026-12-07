@@ -9,7 +9,14 @@ export default function AddFundsLinkButton() {
     return null;
   }
   return (
-    <Button variant="outline-success" href="/funding" as={RLink} size="sm">
+    <Button
+      variant="outline-success"
+      href="/funding"
+      as={RLink}
+      size="sm"
+      // Read as words, not as the capitals shown ("A-D-D"); see Funding.jsx.
+      aria-label={t("payments.add_funds")}
+    >
       {t("payments.add_funds")}
     </Button>
   );

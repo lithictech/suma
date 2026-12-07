@@ -72,7 +72,7 @@ export default function FundingAddCard() {
 function Success({ instrumentId, instrumentType, returnTo }) {
   return (
     <>
-      <h2>{t("payments.added_card")}</h2>
+      <h1 className="h2">{t("payments.added_card")}</h1>
       {t("payments.added_card_successful")}
       {returnTo ? (
         <div className="button-stack mt-4">

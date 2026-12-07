@@ -4,13 +4,11 @@ import FormControlGroup, { RequiredFieldsNote } from "../components/FormControlG
 import FormError from "../components/FormError";
 import config from "../config";
 import { t } from "../localization";
-import elementDimensions from "../modules/elementDimensions";
 import keepDigits from "../modules/keepDigits";
 import Payment from "../modules/payment";
 import { extractErrorCode } from "../state/useError";
 import useScreenLoader from "../state/useScreenLoader";
 import useStripeErrorMessage from "../state/useStripeErrorMessage";
-import CreditCardPreview from "./CreditCardPreview.jsx";
 import NegativeBalanceAddInstrumentNotice from "./NegativeBalanceAddInstrumentNotice.jsx";
 import get from "lodash/get";
 import React from "react";
@@ -31,13 +29,7 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
   });
 
   const screenLoader = useScreenLoader();
-  const numberRowRef = React.useRef(null);
-  const expiryRowRef = React.useRef(null);
-  const cvcRef = React.useRef(null);
   const errorRowRef = React.useRef(null);
-  const buttonRowRef = React.useRef(null);
-  const cardRowRef = React.useRef(null);
-  const [rerender, setRerender] = React.useState(1);
 
   const [name, setName] = React.useState(config.devCardDetails.name || "");
   const [cardNumber, setCardNumber] = React.useState(config.devCardDetails.number || "");
@@ -48,8 +40,6 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
     () => new Payment.CardInfo(cardNumber, cardExpiry, cardCvc),
     [cardNumber, cardExpiry, cardCvc]
   );
-
-  const [focus, setFocus] = React.useState("");
 
   const { localizeStripeError } = useStripeErrorMessage();
 
@@ -107,12 +97,6 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
     }
   }, [error]);
 
-  const handleFocus = (e) => {
-    setFocus(e.target.name);
-    setTimeout(() => setRerender(rerender + 1), 0);
-  };
-  const handleBlur = () => setFocus("");
-
   function handleCardNumberChange(e) {
     const value = Payment.handleDigitInputWithFormatting(e, { pci: cardInfo });
     runSetter(e.target.name, setCardNumber, value);
@@ -131,35 +115,6 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
     runSetter(name, setCardCvc, value);
   }
 
-  let numberOffset = 0,
-    expOffset = 0,
-    errorOffset = 0,
-    buttonsOffset = 0,
-    cardOffset = 0;
-  if (focus) {
-    const numberDims = elementDimensions(numberRowRef.current);
-    const expiryDims = elementDimensions(expiryRowRef.current);
-    const errorDims = elementDimensions(errorRowRef.current);
-    const buttonDims = elementDimensions(buttonRowRef.current);
-    const cardDims = elementDimensions(cardRowRef.current);
-    if (focus === "name") {
-      numberOffset = cardDims.h;
-      expOffset = cardDims.h;
-      errorOffset = cardDims.h;
-      buttonsOffset = cardDims.h;
-      cardOffset =
-        -buttonDims.h - errorDims.h - expiryDims.h - numberDims.h + cardDims.my;
-    } else if (focus === "number") {
-      expOffset = cardDims.h;
-      errorOffset = cardDims.h;
-      buttonsOffset = cardDims.h;
-      cardOffset = -buttonDims.h - errorDims.h - expiryDims.h + cardDims.my;
-    } else if (focus === "expiry" || focus === "cvc") {
-      errorOffset = cardDims.h;
-      buttonsOffset = cardDims.h;
-      cardOffset = -buttonDims.h - errorDims.h + cardDims.my;
-    }
-  }
   return (
     <>
       <Form noValidate onSubmit={handleSubmit(handleSubmitInner)}>
@@ -179,15 +134,9 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
             errors={errors}
             register={register}
             onChange={(e) => runSetter(e.target.name, setName, e.target.value)}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
           />
         </Row>
-        <Row
-          ref={numberRowRef}
-          className="mb-3 cc-animate"
-          style={{ transform: `translateY(${numberOffset}px)` }}
-        >
+        <Row className="mb-3">
           <FormControlGroup
             name="number"
             as={Col}
@@ -209,15 +158,9 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
             errorKeys={{ validate: "forms.invalid_card_number" }}
             register={register}
             onChange={handleCardNumberChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
           />
         </Row>
-        <Row
-          ref={expiryRowRef}
-          className="mb-3 cc-animate"
-          style={{ transform: `translateY(${expOffset}px)` }}
-        >
+        <Row className="mb-3">
           <FormControlGroup
             name="expiry"
             as={Col}
@@ -248,11 +191,8 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
               expired: "forms.invalid_card_expired",
             }}
             onChange={handleCardExpiryChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
           />
           <FormControlGroup
-            inputRef={cvcRef}
             name="cvc"
             as={Col}
             required
@@ -272,37 +212,18 @@ export default function AddCreditCard({ onSuccess, error, setError }) {
             }}
             errorKeys={{ validate: "forms.invalid_card_cvc" }}
             onChange={handleCardCvcChange}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
           />
         </Row>
-        <FormError
-          ref={errorRowRef}
-          tabIndex={-1}
-          error={error}
-          className="cc-animate"
-          style={{ transform: `translateY(${errorOffset}px)` }}
-        />
+        <FormError ref={errorRowRef} tabIndex={-1} error={error} />
         <NegativeBalanceAddInstrumentNotice />
         <FormButtons
-          ref={buttonRowRef}
-          className="mb-3 cc-animate"
-          style={{ transform: `translateY(${buttonsOffset}px)` }}
+          className="mb-3"
           variant="outline-primary"
           back
           primaryProps={{
             children: t("forms.continue"),
           }}
         />
-        <Row
-          ref={cardRowRef}
-          className="mb-3 cc-animate"
-          style={{ transform: `translateY(${cardOffset}px)` }}
-        >
-          <Col>
-            <CreditCardPreview cardInfo={cardInfo} focused={focus} name={name} />
-          </Col>
-        </Row>
       </Form>
     </>
   );

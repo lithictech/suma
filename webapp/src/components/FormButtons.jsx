@@ -11,6 +11,9 @@ const FormButtons = React.forwardRef(
     if (back) {
       secondaryProps = {
         children: t("common.back"),
+        // Same name as the Back link at the top of the page (BackBreadcrumb), which
+        // does the same thing, so the two are identified consistently (3.2.4).
+        "aria-label": t("common.back_previous"),
         onClick: defaultBack,
       };
     }

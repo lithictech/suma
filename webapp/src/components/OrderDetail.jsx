@@ -12,21 +12,35 @@ import useErrorToast from "../state/useErrorToast";
 import useScreenLoader from "../state/useScreenLoader";
 import useUser from "../state/useUser";
 import Alert from "./Alert";
+import FormButtons from "./FormButtons";
+import ModalHeader from "./ModalHeader";
 import PressAndHold from "./PressAndHold";
 import isEmpty from "lodash/isEmpty";
 import React from "react";
 import Button from "react-bootstrap/Button";
 import Card from "react-bootstrap/Card";
 import Form from "react-bootstrap/Form";
+import Modal from "react-bootstrap/Modal";
 import Stack from "react-bootstrap/Stack";
 
-export default function OrderDetail({ order, setOrder, gutters }) {
+/**
+ * @param order
+ * @param setOrder
+ * @param gutters
+ * @param {number=} headingLevel Level of the "Order 123" heading. Use 1 when the
+ *   order is the whole page, and 2 (default) when it is one of a list under a page heading.
+ *   It keeps the same size either way.
+ */
+export default function OrderDetail({ order, setOrder, gutters, headingLevel }) {
+  const Heading = `h${headingLevel || 2}`;
   return (
     <>
       <LayoutContainer gutters={gutters}>
         <Stack gap={3}>
           <div>
-            <h3 className="mb-1">{t("food.order_serial", { serial: order.serial })}</h3>
+            <Heading className="h3 mb-1">
+              {t("food.order_serial", { serial: order.serial })}
+            </Heading>
             {dayjs(order.createdAt).format("lll")}
           </div>
           <PressAndHoldToClaim
@@ -76,7 +90,7 @@ export default function OrderDetail({ order, setOrder, gutters }) {
             className="rounded responsive-wide-image"
             variant="dark"
           />
-          <hr className="my-0" />
+          <hr className="my-0" aria-hidden="true" />
           <Card.Text className="h4 mb-0">
             {t("food.labels.items_count", { itemCount: order.items.length })}
           </Card.Text>
@@ -197,12 +211,15 @@ function PressAndHoldToClaim({ id, canClaim, offeringDescription, onOrderClaim }
   const screenLoader = useScreenLoader();
   const { showErrorToast } = useErrorToast();
   const { handleUpdateCurrentMember } = useUser();
+  const showConfirm = useToggle(false);
+  const confirmTitleId = React.useId();
 
   if (!canClaim) {
     return null;
   }
 
   const handleOrderClaim = () => {
+    showConfirm.turnOff();
     screenLoader.turnOn();
     api
       .claimOrder({ orderId: id })
@@ -225,6 +242,10 @@ function PressAndHoldToClaim({ id, canClaim, offeringDescription, onOrderClaim }
         <PressAndHold
           size={200}
           onHeld={handleOrderClaim}
+          // Screen readers, voice control and switch access cannot hold a button
+          // down, so activating it without a hold asks for confirmation instead.
+          onActivate={showConfirm.turnOn}
+          label={t("food.claim_button_label")}
           releaseLabel={t("food.release_to_confirm")}
         >
           {t(
@@ -244,6 +265,33 @@ function PressAndHoldToClaim({ id, canClaim, offeringDescription, onOrderClaim }
           )}
         </PressAndHold>
       </Alert>
+      <Modal
+        show={showConfirm.isOn}
+        onHide={showConfirm.turnOff}
+        centered
+        aria-labelledby={confirmTitleId}
+      >
+        <ModalHeader closeButton>
+          <Modal.Title id={confirmTitleId} as="h2" className="h5">
+            {t("food.claim_confirm_title")}
+          </Modal.Title>
+        </ModalHeader>
+        <Modal.Body className="text-start">
+          <p>{t("food.claim_confirm_body", { offeringDescription })}</p>
+          <FormButtons
+            primaryProps={{
+              type: "button",
+              variant: "primary",
+              children: t("food.claim_order"),
+              onClick: handleOrderClaim,
+            }}
+            secondaryProps={{
+              children: t("common.cancel"),
+              onClick: showConfirm.turnOff,
+            }}
+          />
+        </Modal.Body>
+      </Modal>
     </div>
   );
 }

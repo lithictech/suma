@@ -10,6 +10,8 @@ const HOLD_SECS = 2;
 const SIZE_RATIO = 0.7;
 
 const HOLD_KEYS = ["Enter", " "];
+// Clicks this soon after a completed hold are the tail of that hold.
+const CLICK_AFTER_HOLD_MS = 700;
 
 /**
  * Button that must be pressed and held (mouse, touch, or keyboard)
@@ -25,8 +27,19 @@ const HOLD_KEYS = ["Enter", " "];
  *   If not given, the name is computed from the children text.
  * @param {string=} releaseLabel Shown in place of the children,
  *   and announced, once the hold is complete ("Release to confirm").
+ * @param {function=} onActivate Called when the button is activated without a hold:
+ *   a plain tap or click, or the single 'activate' that screen readers, voice control
+ *   and switch access send (they cannot hold a button down). Use it to offer the
+ *   same action another way, like a confirmation dialog (WCAG 2.1.1, 2.5.1).
  */
-export default function PressAndHold({ size, onHeld, label, releaseLabel, children }) {
+export default function PressAndHold({
+  size,
+  onHeld,
+  onActivate,
+  label,
+  releaseLabel,
+  children,
+}) {
   size = size || 160;
   const innerSize = size * SIZE_RATIO;
 
@@ -57,12 +70,22 @@ export default function PressAndHold({ size, onHeld, label, releaseLabel, childr
     isPressed.turnOff();
   };
   // The up-event: run the action only if the hold had completed.
+  const lastHeldAt = React.useRef(0);
   const release = () => {
     const wasReady = readyRef.current;
     cancel();
     if (wasReady) {
+      lastHeldAt.current = Date.now();
       handleHeld().then(null);
     }
+  };
+  // A click with no completed hold before it. The browser also sends a click
+  // right after the release that ends a hold; that one already ran the action.
+  const handleClick = () => {
+    if (Date.now() - lastHeldAt.current < CLICK_AFTER_HOLD_MS) {
+      return;
+    }
+    onActivate?.();
   };
 
   // Keyboard users hold Space or Enter, same as holding the mouse/touch.
@@ -109,6 +132,7 @@ export default function PressAndHold({ size, onHeld, label, releaseLabel, childr
         // the label fits and the button stays innerSize square.
         style={{ width: innerSize, minHeight: innerSize }}
         aria-label={label}
+        onClick={handleClick}
         onMouseDown={isPressed.turnOn}
         onMouseUp={release}
         onMouseLeave={cancel}

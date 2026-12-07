@@ -53,7 +53,7 @@ export default function UnclaimedOrderList() {
         <PageHeading>{t("food.unclaimed_order_history_title")}</PageHeading>
         <p>{t("food.unclaimed_order_history_intro")}</p>
       </LayoutContainer>
-      <hr className="my-4" />
+      <hr className="my-4" aria-hidden="true" />
       <ClaimedOrderModal claimedOrder={claimedOrder} onHide={() => setClaimedOrder({})} />
       <LayoutContainer gutters>
         {!loading ? (
@@ -79,7 +79,7 @@ export default function UnclaimedOrderList() {
           <LayoutContainer gutters>
             <p>{t("food.no_orders_to_claim")}</p>
           </LayoutContainer>
-          <hr className="my-4" />
+          <hr className="my-4" aria-hidden="true" />
           <LayoutContainer gutters>
             <div className="button-stack">
               <Button variant="primary" href="/order-history" as={RLink}>
@@ -95,10 +95,16 @@ export default function UnclaimedOrderList() {
 }
 
 function ClaimedOrderModal({ claimedOrder, onHide }) {
+  const titleId = React.useId();
   return (
-    <Modal show={!isEmpty(claimedOrder)} onHide={onHide} centered>
+    <Modal
+      show={!isEmpty(claimedOrder)}
+      onHide={onHide}
+      centered
+      aria-labelledby={titleId}
+    >
       <ModalHeader closeButton>
-        <Modal.Title>
+        <Modal.Title id={titleId}>
           {t("food.order_claimed", { serial: claimedOrder.serial })}
         </Modal.Title>
       </ModalHeader>
