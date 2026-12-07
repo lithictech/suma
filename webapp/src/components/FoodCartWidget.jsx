@@ -5,6 +5,7 @@ import xIcon from "../assets/images/ui-x-thick.svg";
 import { dt, t } from "../localization";
 import useErrorToast from "../state/useErrorToast";
 import useOffering from "../state/useOffering";
+import DropdownItem from "./DropdownItem";
 import SoldOutText from "./SoldOutText";
 import clsx from "clsx";
 import find from "lodash/find";
@@ -170,13 +171,13 @@ const QuantityStatus = ({ announcement }) => (
 
 const DropdownQuantities = ({ maxQuantity, selectedQuantity }) => {
   return times(maxQuantity + 1).map((_, i) => (
-    <Dropdown.Item
+    <DropdownItem
       key={i}
       eventKey={i}
       className={clsx(i === selectedQuantity && "active")}
     >
       {i}
-    </Dropdown.Item>
+    </DropdownItem>
   ));
 };
 

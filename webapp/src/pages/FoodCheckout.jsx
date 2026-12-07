@@ -225,7 +225,7 @@ function CheckoutPayment({
         {checkout.unavailablePaymentInstruments
           .filter((pi) => pi.status === "expired")
           .map((pi) => (
-            <Stack key={pi.id} direction="horizontal" className="opacity-50">
+            <Stack key={pi.id} direction="horizontal">
               <PaymentLabel {...pi} />
             </Stack>
           ))}

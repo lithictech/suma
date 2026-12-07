@@ -1,5 +1,6 @@
 import api from "../api";
 import BackBreadcrumb from "../components/BackBreadcrumb.jsx";
+import DropdownItem from "../components/DropdownItem";
 import ForwardBackPagination from "../components/ForwardBackPagination";
 import LayoutContainer from "../components/LayoutContainer";
 import PageHeading from "../components/PageHeading.jsx";
@@ -149,16 +150,16 @@ function LedgerSelect({ activeLedger, ledgers, onLedgerSelected }) {
         <div className="dropdown-toggle-manual"></div>
       </Dropdown.Toggle>
       <Dropdown.Menu className="w-100">
-        <Dropdown.Item
+        <DropdownItem
           title={t("payments.recent_ledger_lines")}
           active={showRecentLines}
           className="overflow-hidden"
           onClick={() => onLedgerSelected(0)}
         >
           <Stack>{t("payments.recent_ledger_lines")}</Stack>
-        </Dropdown.Item>
+        </DropdownItem>
         {ledgers.map((led) => (
-          <Dropdown.Item
+          <DropdownItem
             key={led.id}
             title={led.contributionText}
             active={activeLedger.id === led.id}
@@ -171,7 +172,7 @@ function LedgerSelect({ activeLedger, ledgers, onLedgerSelected }) {
                 label: led.contributionText,
               })}
             </Stack>
-          </Dropdown.Item>
+          </DropdownItem>
         ))}
       </Dropdown.Menu>
     </Dropdown>
@@ -206,31 +207,40 @@ function LedgerLinesTable({ lines, linesLoading }) {
         responsive
         striped
         hover
-        // Each row holds one transaction in a single cell, so this is a list, not a
-        // data table: as a table, screen readers repeated one made-up column header
-        // before every row. Keep the table markup for its styling and expose a
-        // named list instead (1.3.1).
-        role="presentation"
+        // Named with aria-label rather than a visually hidden caption: the caption
+        // takes part in table layout and shortens the page by a pixel.
+        aria-label={t("payments.ledger_transactions")}
         className={clsx(
           "mt-1 table-flush table-borderless",
           linesLoading && "opacity-50"
         )}
       >
-        <tbody role="list" aria-label={t("payments.ledger_transactions")}>
+        {/* Two real columns with their own headers, so each cell is read with a
+        header that describes it (1.3.1). The single column this had before was
+        announced with the page title as its header on every row. */}
+        <thead className="visually-hidden">
+          <tr>
+            <th scope="col">{t("payments.ledger_column_transaction")}</th>
+            <th scope="col">{t("payments.ledger_column_amount")}</th>
+          </tr>
+        </thead>
+        <tbody>
           {lines.map((line) => (
-            <tr key={line.id} role="listitem">
-              <td role="presentation" className="pt-3 pb-3">
-                <div className="d-flex justify-content-between align-items-center gap-3 mb-1">
-                  <div>
-                    <a
-                      className="ps-0"
-                      href={`#${line.opaqueId}`}
-                      onClick={(e) => onHashItemSelected(e, line)}
-                    >
-                      <strong>{dayjs(line.at).format("lll")}</strong>
-                    </a>
-                    <div>{line.memo}</div>
-                  </div>
+            <tr key={line.id}>
+              <td className="pt-3 pb-3 pe-0 w-100">
+                <div className="mb-1">
+                  <a
+                    className="ps-0"
+                    href={`#${line.opaqueId}`}
+                    onClick={(e) => onHashItemSelected(e, line)}
+                  >
+                    <strong>{dayjs(line.at).format("lll")}</strong>
+                  </a>
+                  <div>{line.memo}</div>
+                </div>
+              </td>
+              <td className="pt-3 pb-3 align-middle text-end">
+                <div className="mb-1">
                   <Money
                     className={clsx(
                       line.amount.cents < 0 ? "text-danger" : "text-success"
