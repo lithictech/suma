@@ -53,6 +53,15 @@ RSpec.describe "suma async jobs", :async, :db, :do_not_defer_events, :no_transac
 
       expect(Suma::Analytics::Member.all).to be_empty
     end
+
+    it "ignores a created event for a checkout item that no longer exists" do
+      event = Amigo::Event.new("abc", "suma.commerce.checkoutitem.created", [0, {}]).as_json
+      expect do
+        Suma::Async::AnalyticsDispatch.new.perform(event)
+      end.to_not raise_error
+
+      expect(Suma::Analytics::OrderItem.all).to be_empty
+    end
   end
 
   describe "AnonProxyMemberContactDestroyedResourceCleanup" do
