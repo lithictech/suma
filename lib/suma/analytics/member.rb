@@ -16,6 +16,8 @@ class Suma::Analytics::Member < Suma::Analytics::Model(Sequel[:analytics][:membe
     :timezone,
     [:onboarding_verified, ->(m) { m.onboarding_verified_at ? true : false }],
     [:roles, ->(m) { m.roles.map(&:name).sort }],
+
+    *Suma::Analytics::DateDeconstruction.denormalizers(:created_at),
   ]
 
   denormalize Suma::Commerce::Order, with: :denormalize_order

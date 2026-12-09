@@ -30,6 +30,8 @@ class Suma::Analytics::OrderItem < Suma::Analytics::Model(Sequel[:analytics][:or
         offering_name: ci.checkout.cart.offering.description.en,
         offering_begin: ci.checkout.cart.offering.period.begin,
         offering_end: ci.checkout.cart.offering.period.end,
+
+        **Suma::Analytics::DateDeconstruction.values(order.created_at),
       }
     end
   end
