@@ -13,12 +13,16 @@ Sequel.migration do
       add_column :paid_off_platform, :decimal
     end
 
-    run <<~SQL
-      UPDATE analytics.charges ac
-      SET paid_off_platform = c.off_platform_amount_cents / 100.0
-      FROM charges c
-      WHERE c.id = ac.charge_id
-    SQL
+    alter_table(Sequel[:analytics][:funding_transactions]) do
+      add_column :stripe_charge_id, :text
+      add_column :increase_ach_transfer_id, :text
+      add_column :off_platform_check_or_transaction_number, :text
+    end
+
+    alter_table(Sequel[:analytics][:payout_transactions]) do
+      add_column :stripe_refund_id, :text
+      add_column :off_platform_check_or_transaction_number, :text
+    end
   end
 
   down do
@@ -29,6 +33,17 @@ Sequel.migration do
 
     alter_table(Sequel[:analytics][:charges]) do
       drop_column :paid_off_platform
+    end
+
+    alter_table(Sequel[:analytics][:funding_transactions]) do
+      drop_column :stripe_charge_id
+      drop_column :increase_ach_transfer_id
+      drop_column :off_platform_check_or_transaction_number
+    end
+
+    alter_table(Sequel[:analytics][:payout_transactions]) do
+      drop_column :stripe_refund_id
+      drop_column :off_platform_check_or_transaction_number
     end
   end
 end

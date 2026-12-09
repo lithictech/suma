@@ -22,6 +22,8 @@ class Suma::Analytics::PayoutTransaction < Suma::Analytics::Model(Sequel[:analyt
     :refunded_funding_transaction_id,
     [:strategy_name, [:strategy, :short_name]],
     :classification,
+    [:stripe_refund_id, ->(m) { m.stripe_charge_refund_strategy&.refund_id }],
+    [:off_platform_check_or_transaction_number, ->(m) { m.off_platform_strategy&.check_or_transaction_number }],
   ]
 end
 
