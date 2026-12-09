@@ -20,6 +20,9 @@ class Suma::Analytics::FundingTransaction < Suma::Analytics::Model(Sequel[:analy
     :originated_book_transaction_id,
     [:usage_codes, ->(m) { m.originated_book_transaction&.usage_details&.map(&:code)&.sort || [] }],
     [:strategy_name, [:strategy, :short_name]],
+    [:stripe_charge_id, ->(m) { m.stripe_card_strategy&.charge_id }],
+    [:increase_ach_transfer_id, ->(m) { m.increase_ach_strategy&.ach_transfer_id }],
+    [:off_platform_check_or_transaction_number, ->(m) { m.off_platform_strategy&.check_or_transaction_number }],
   ]
 end
 
