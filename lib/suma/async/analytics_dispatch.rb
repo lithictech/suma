@@ -18,7 +18,14 @@ class Suma::Async::AnalyticsDispatch
       return
     end
 
-    oltp_model = self.lookup_model(model_class, event)
+    begin
+      oltp_model = self.lookup_model(model_class, event)
+    rescue RuntimeError => e
+      raise e unless e.to_s.end_with?("does not exist")
+      raise e unless Suma::Analytics::Model.ignore_missing?(model_class)
+      self.logger.info("model_lookup_failed", model_class: model_class.to_s)
+      return
+    end
     Suma::Analytics.upsert_from_transactional_model(oltp_model)
   end
 end

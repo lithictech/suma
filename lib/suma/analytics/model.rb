@@ -43,6 +43,12 @@ class Suma::Analytics::Model
     subclass.extend(ClassMethods)
   end
 
+  # Return true if this oltp class has known race/destroy conditions
+  # such that it should be ignored if missing during the dispatch.
+  def self.ignore_missing?(oltp_cls)
+    return [Suma::Commerce::CartItem, Suma::Commerce::CheckoutItem].include?(oltp_cls)
+  end
+
   module ClassMethods
     def reimport
       Suma::Analytics.reimport_all(olap_classes: self)
