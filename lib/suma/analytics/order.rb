@@ -37,6 +37,8 @@ class Suma::Analytics::Order < Suma::Analytics::Model(Sequel[:analytics][:orders
     [:fulfillment_option_address_id, [:checkout, :fulfillment_option, :address_id]],
     [:fulfillment_option_address, [:checkout, :fulfillment_option, :address, :one_line_address]],
     [:fulfillment_option_description, [:checkout, :fulfillment_option, :description, :en]],
+
+    *Suma::Analytics::DateDeconstruction.denormalizers(:created_at),
   ]
 end
 

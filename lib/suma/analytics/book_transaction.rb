@@ -24,6 +24,7 @@ class Suma::Analytics::BookTransaction < Suma::Analytics::Model(Sequel[:analytic
     [:is_cash, ->(m) { m.associated_vendor_service_category === Suma::Vendor::ServiceCategory.cash }],
     [:platform_originating, ->(m) { m.originating_ledger.account.platform_account? }],
     [:platform_receiving, ->(m) { m.receiving_ledger.account.platform_account? }],
+    *Suma::Analytics::DateDeconstruction.denormalizers(:apply_at),
   ]
 end
 

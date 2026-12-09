@@ -26,6 +26,7 @@ class Suma::Analytics::Charge < Suma::Analytics::Model(Sequel[:analytics][:charg
       cash_paid: charge.cash_paid_from_ledger,
       noncash_paid: charge.noncash_paid_from_ledger,
       paid_off_platform: charge.off_platform_amount,
+      **Suma::Analytics::DateDeconstruction.values(incurred_at),
     }
   end
 end

@@ -33,6 +33,8 @@ class Suma::Analytics::Trip < Suma::Analytics::Model(Sequel[:analytics][:trips])
     [:cash_paid, [:charge, :cash_paid_from_ledger]],
     [:noncash_paid, [:charge, :noncash_paid_from_ledger]],
     [:paid_off_platform, [:charge, :off_platform_amount]],
+
+    *Suma::Analytics::DateDeconstruction.denormalizers(:ended_at),
   ]
 end
 
