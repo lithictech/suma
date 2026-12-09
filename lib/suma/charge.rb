@@ -60,7 +60,14 @@ class Suma::Charge < Suma::Postgres::Model(:charges)
     self.opaque_id ||= Suma::Secureid.new_opaque_id("ch")
   end
 
-  def discounted_subtotal = self.line_items.sum(Money.new(0), &:amount)
+  # Derived from the actual ledger/off-platform payment,
+  # not line items. In theory this should also match the sum of line item amounts,
+  # but between April and September 2026, line items weren't created properly;
+  # this uses the payment system to calculate the total,
+  # rather than the charge system, so is perhaps both more reliable but in any case
+  # more consistent with other charge amount calculation code
+  # which also uses the payment system.
+  def discounted_subtotal = self.cash_paid_from_ledger + self.noncash_paid_from_ledger + self.off_platform_amount
   def discount_amount = self.undiscounted_subtotal - self.discounted_subtotal
 
   # How much of the paid amount was synchronously funded during checkout?
