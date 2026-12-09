@@ -1,6 +1,15 @@
 # frozen_string_literal: true
 
+require "appydays/configurable"
+
 module Suma::Analytics
+  include Appydays::Configurable
+
+  configurable(:analytics) do
+    setting :fiscal_year_start_month, 7
+    setting :reporting_timezone, "America/Los_Angeles"
+  end
+
   class << self
     def olap_classes = Suma::Analytics::Model.descendants.reject(&:anonymous?)
 
@@ -59,6 +68,56 @@ module Suma::Analytics
 
     def truncate_all
       self.olap_classes.each { |m| m.truncate(cascade: true) }
+    end
+  end
+
+  module DateDeconstruction
+    module_function def reporting_timezone = Suma::Analytics.reporting_timezone
+    module_function def fiscal_year_start_month = Suma::Analytics.fiscal_year_start_month
+
+    # Return an array of tuples of column denormalizers.
+    # @param ts_col [Symbol] Timestamp column.
+    # @return [Array]
+    module_function def denormalizers(ts_col)
+      return [
+        [:calendar_year, ->(m) { self.calendar_year(m.send(ts_col)) }],
+        [:calendar_month, ->(m) { self.calendar_month(m.send(ts_col)) }],
+        [:fiscal_year, ->(m) { self.fiscal_year(m.send(ts_col)) }],
+        [:fiscal_month, ->(m) { self.fiscal_month(m.send(ts_col)) }],
+      ]
+    end
+
+    # Return a dictionary of column keys/values for the timestamp.
+    # @param v [Time]
+    # @return [Hash]
+    module_function def values(v)
+      return {
+        calendar_year: self.calendar_year(v),
+        calendar_month: self.calendar_month(v),
+        fiscal_year: self.fiscal_year(v),
+        fiscal_month: self.fiscal_month(v),
+      }
+    end
+
+    # @return [Integer,nil]
+    module_function def calendar_year(time) = time&.in_time_zone(self.reporting_timezone)&.year
+
+    # @return [Integer,nil]
+    module_function def calendar_month(time) = time&.in_time_zone(self.reporting_timezone)&.month
+
+    # @return [Integer,nil] Named for the calendar year the fiscal year ends in,
+    #   eg a fiscal year starting July 2026 and ending June 2027 is fiscal year 2027.
+    module_function def fiscal_year(time)
+      t = time&.in_time_zone(self.reporting_timezone)
+      return nil if t.nil?
+      t.month >= self.fiscal_year_start_month ? t.year + 1 : t.year
+    end
+
+    # @return [Integer,nil] 1-indexed, where 1 is the first month of the fiscal year
+    module_function def fiscal_month(time)
+      t = time&.in_time_zone(self.reporting_timezone)
+      return nil if t.nil?
+      ((t.month - self.fiscal_year_start_month + 12) % 12) + 1
     end
   end
 end

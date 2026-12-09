@@ -24,6 +24,7 @@ class Suma::Analytics::FundingTransaction < Suma::Analytics::Model(Sequel[:analy
     [:stripe_charge_id, ->(m) { m.stripe_card_strategy&.charge_id }],
     [:increase_ach_transfer_id, ->(m) { m.increase_ach_strategy&.ach_transfer_id }],
     [:off_platform_check_or_transaction_number, ->(m) { m.off_platform_strategy&.check_or_transaction_number }],
+    *Suma::Analytics::DateDeconstruction.denormalizers(:funds_cleared_at),
   ]
 end
 

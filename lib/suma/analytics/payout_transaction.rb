@@ -25,6 +25,8 @@ class Suma::Analytics::PayoutTransaction < Suma::Analytics::Model(Sequel[:analyt
     :classification,
     [:stripe_refund_id, ->(m) { m.stripe_charge_refund_strategy&.refund_id }],
     [:off_platform_check_or_transaction_number, ->(m) { m.off_platform_strategy&.check_or_transaction_number }],
+
+    *Suma::Analytics::DateDeconstruction.denormalizers(:funds_settled_at),
   ]
 end
 
