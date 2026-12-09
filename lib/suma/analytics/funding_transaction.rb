@@ -12,6 +12,7 @@ class Suma::Analytics::FundingTransaction < Suma::Analytics::Model(Sequel[:analy
     :created_at,
     :updated_at,
     :status,
+    :funds_cleared_at,
     :amount,
     :memo,
     :originating_payment_account_id,
