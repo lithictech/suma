@@ -15,7 +15,9 @@ RSpec.describe "Suma::Charge", :db do
 
   it "knows how much was paid" do
     charge = Suma::Fixtures.charge.create
-    Suma::Fixtures.charge_line_item.create(amount: money("$12.75"), charge:)
+    cash = Suma::Payment.ensure_cash_ledger(charge.member)
+    bx = Suma::Fixtures.book_transaction.from(cash).create(amount: money("$12.75"))
+    charge.add_contributing_book_transaction(bx)
     expect(charge.discounted_subtotal).to cost("$12.75")
   end
 
@@ -27,14 +29,13 @@ RSpec.describe "Suma::Charge", :db do
   end
 
   it "knows how much was paid in cash and non-cash" do
-    charge = Suma::Fixtures.charge.create
+    charge = Suma::Fixtures.charge.create(off_platform_amount: money("$3"))
     cash = Suma::Payment.ensure_cash_ledger(charge.member)
     bxcash = Suma::Fixtures.book_transaction.from(cash).create(amount: money("$12.50"))
     bxnoncash = Suma::Fixtures.book_transaction.from({account: cash.account}).create(amount: money("$5"))
     charge.add_contributing_book_transaction(bxcash)
     charge.add_contributing_book_transaction(bxnoncash)
-    Suma::Fixtures.charge_line_item.create(amount: money("$17.75"), charge:)
-    expect(charge.discounted_subtotal).to cost("$17.75") # Set by line items
+    expect(charge.discounted_subtotal).to cost("$20.50") # 12.50 cash + 5 noncash + 3 off-platform
     expect(charge.cash_paid_from_ledger).to cost("$12.50") # 12.50 bookx from cash
     expect(charge.noncash_paid_from_ledger).to cost("$5") # 5 from non-book. 3 self/offplatform is not noncash paid.
   end
