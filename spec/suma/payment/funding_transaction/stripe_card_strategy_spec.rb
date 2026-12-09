@@ -92,7 +92,7 @@ RSpec.describe "Suma::Payment::FundingTransaction::StripeCardStrategy", :db do
           )
       end
 
-      it "skips the table check if not enabled", reset_configuration: Suma::Webhookdb do
+      it "skips the table check if not enabled" do
         Suma::Webhookdb.integration_enabled = false
         xaction.update(amount_cents: amount)
         insert_charge("ch_1")
@@ -100,6 +100,9 @@ RSpec.describe "Suma::Payment::FundingTransaction::StripeCardStrategy", :db do
           to_return(**fixture_response("stripe/charge"))
         strategy.collect_funds
         expect(req).to have_been_made
+      ensure
+        # Don't use reset_configuration, it opens a new connection and can cause problems in other tests.
+        Suma::Webhookdb.integration_enabled = true
       end
 
       it "reuses a recent, unassociated charge for the same amount if found" do
@@ -291,12 +294,15 @@ RSpec.describe "Suma::Payment::FundingTransaction::StripeCardStrategy", :db do
       )
     end
 
-    it "noops if webhookdb is not enabled", reset_configuration: Suma::Webhookdb do
+    it "noops if webhookdb is not enabled" do
       Suma::Webhookdb.integration_enabled = false
       insert("ch_needsrefund")
       fx = Suma::Fixtures.funding_transaction.with_fake_strategy.create
       described_class.refund_unassociated_charges
       expect(Suma::Support::Ticket.all).to be_empty
+    ensure
+      # Don't use reset_configuration, it opens a new connection and can cause problems in other tests.
+      Suma::Webhookdb.integration_enabled = true
     end
   end
 end

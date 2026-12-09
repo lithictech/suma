@@ -951,7 +951,7 @@ RSpec.describe "suma async jobs", :async, :db, :do_not_defer_events, :no_transac
       expect(Suma::AnonProxy::MessageHandler::Fake.handled).to have_length(1)
     end
 
-    it "noops if webhookdb not enabled", reset_configuration: Suma::Webhookdb do
+    it "noops if webhookdb not enabled" do
       Suma::Webhookdb.integration_enabled = false
       va = Suma::Fixtures.anon_proxy_vendor_account.with_contact(relay_key: "postmark").create
       Suma::Webhookdb.postmark_inbound_messages_dataset.insert(
@@ -963,6 +963,9 @@ RSpec.describe "suma async jobs", :async, :db, :do_not_defer_events, :no_transac
       )
       Suma::Async::ProcessAnonProxyInboundWebhookdbRelays.new.perform(true)
       expect(Suma::AnonProxy::MessageHandler::Fake.handled).to have_length(0)
+    ensure
+      # Don't use reset_configuration, it opens a new connection and can cause problems in other tests.
+      Suma::Webhookdb.integration_enabled = true
     end
   end
 
