@@ -12,6 +12,7 @@ class Suma::Analytics::PayoutTransaction < Suma::Analytics::Model(Sequel[:analyt
     :created_at,
     :updated_at,
     :status,
+    :funds_settled_at,
     :amount,
     :memo,
     :originating_payment_account_id,
