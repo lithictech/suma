@@ -104,10 +104,13 @@ RSpec.describe "Suma::Payment::PayoutTransaction::StripeChargeRefundStrategy", :
       )
     end
 
-    it "noops if webhookdb is not enabled", reset_configuration: Suma::Webhookdb do
+    it "noops if webhookdb is not enabled" do
       Suma::Webhookdb.integration_enabled = false
       described_class.backfill_payouts_from_webhookdb
       expect(Suma::Payment::PayoutTransaction.all).to be_empty
+    ensure
+      # Don't use reset_configuration, it opens a new connection and can cause problems in other tests.
+      Suma::Webhookdb.integration_enabled = true
     end
 
     it "creates crediting refund payout transactions if the funding transaction is used in a charge" do
