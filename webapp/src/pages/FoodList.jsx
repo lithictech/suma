@@ -96,7 +96,8 @@ export default function FoodList() {
             </div>
           </>
         ) : (
-          <Row>
+          // role="list" keeps the list semantics in Safari, which drops them for unstyled lists.
+          <Row as="ul" role="list" className="list-unstyled mb-0">
             {listableProducts.map((p) => (
               <Product
                 key={p.productId}
@@ -116,6 +117,7 @@ function Product({ product, offeringId, cart }) {
   const { productId, name, images, outOfStock } = product;
   return (
     <Col
+      as="li"
       xs={6}
       className="mb-4 border-bottom border-secondary border-opacity-50 position-relative"
     >

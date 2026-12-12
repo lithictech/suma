@@ -67,7 +67,7 @@ function Week({ items, beginAt, endAt, beginIndex, endIndex }) {
       {trips.map((a, i) => (
         <React.Fragment key={a.id}>
           <Trip trip={a} />
-          {i < trips.length - 1 && <hr className="mx-3 my-0" />}
+          {i < trips.length - 1 && <hr className="mx-3 my-0" aria-hidden="true" />}
         </React.Fragment>
       ))}
     </Stack>

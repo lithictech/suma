@@ -101,10 +101,11 @@ export default function WaitingList({ survey, title, text }) {
  * @param {function} onConfirm Send the answers.
  */
 function ReviewAnswersModal({ show, survey, surveyAnswers, onCancel, onConfirm }) {
+  const titleId = React.useId();
   return (
-    <Modal show={show} onHide={onCancel} centered>
+    <Modal show={show} onHide={onCancel} centered aria-labelledby={titleId}>
       <ModalHeader closeButton>
-        <Modal.Title as="h2" className="h5">
+        <Modal.Title id={titleId} as="h2" className="h5">
           {t("surveys_ui.review_title")}
         </Modal.Title>
       </ModalHeader>
@@ -190,7 +191,7 @@ function AlreadyFinished({ title, text }) {
     <>
       <h1 className="h2">{title}</h1>
       {text}
-      <hr />
+      <hr aria-hidden="true" />
       <p className="text-center lead">{i18n.t("surveys.waitlisted_already")}</p>
     </>
   );
@@ -215,7 +216,7 @@ function JustFinished() {
 }
 
 function SurveyDivider() {
-  return <hr className="my-4" />;
+  return <hr className="my-4" aria-hidden="true" />;
 }
 
 /**

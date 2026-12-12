@@ -47,7 +47,7 @@ export default function FundingLinkBankAccount() {
 function Success({ instrumentId, instrumentType, returnTo }) {
   return (
     <>
-      <h2>{t("payments.linked_bank_account")}</h2>
+      <h1 className="h2">{t("payments.linked_bank_account")}</h1>
       {t("payments.linked_bank_account_successful")}
       {returnTo ? (
         <div className="button-stack mt-4">
@@ -77,6 +77,7 @@ function LinkBankAccount({ onSuccess, returnTo }) {
   } = useForm({
     mode: "all",
   });
+  const checkModalTitleId = React.useId();
   const [error, setError] = useError();
   const { user, setUser, handleUpdateCurrentMember } = useUser();
 
@@ -241,9 +242,12 @@ function LinkBankAccount({ onSuccess, returnTo }) {
           show={showCheckModalToggle.isOn}
           onHide={showCheckModalToggle.turnOff}
           centered
+          aria-labelledby={checkModalTitleId}
         >
           <ModalHeader closeButton>
-            <Modal.Title>{t("payments.check_details_title")}</Modal.Title>
+            <Modal.Title id={checkModalTitleId}>
+              {t("payments.check_details_title")}
+            </Modal.Title>
           </ModalHeader>
           <Modal.Body>
             <p>{t("payments.check_details_subtitle")}</p>
