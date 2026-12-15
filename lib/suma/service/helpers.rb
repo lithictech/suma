@@ -207,6 +207,16 @@ module Suma::Service::Helpers
     header "Expires", expiration.from_now.httpdate
   end
 
+  def prepare_csv_body(csv_str, filename, attachment:)
+    env["api.format"] = :binary
+    content_type "text/csv; charset=utf-8"
+    # Prepend a UTF-8 byte order mark so spreadsheet apps like Excel, which otherwise
+    # guess the file is in a legacy encoding, render non-ASCII characters correctly
+    # instead of as garbled glyphs.
+    body "\xEF\xBB\xBF#{csv_str}"
+    header["Content-Disposition"] = "attachment; filename=#{filename}" if attachment
+  end
+
   # Set the provided, declared/valid parameters in params on model.
   # Because Grape's `declared()` function *adds* parameters that are declared-but-not-provided,
   # and its `params` value includes provided-but-not-declared entries,
