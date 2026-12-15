@@ -19,7 +19,10 @@ class Suma::Exporter
     coercers = hd.map(&:second)
     got = CSV.generate do |csv|
       csv << hd.map(&:first)
-      @dataset.paged_each do |m|
+      # Use paged_each for a Sequel dataset (avoids loading everything into memory at once);
+      # fall back to plain iteration for an Array or other Enumerable.
+      rows = @dataset.respond_to?(:paged_each) ? @dataset.paged_each : @dataset
+      rows.each do |m|
         row = coercers.map do |c|
           v = c[m]
           # If the string starts with an equal sign, add 'UNSAFE' before it,

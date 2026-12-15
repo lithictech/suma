@@ -1,3 +1,11 @@
+.picklist-table {
+    margin-bottom: 24px;
+}
+
+.picklist-table tbody tr:nth-of-type(even) {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
 @media print {
     div {
         break-inside: avoid;

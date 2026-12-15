@@ -171,6 +171,16 @@ class Suma::AdminAPI::CommerceOfferings < Suma::AdminAPI::V1
           picklist = Suma::Commerce::OfferingPicklist.new(offering).build
           present picklist, with: PicklistEntity
         end
+
+        resource :download do
+          get :order_items do
+            check_admin_role_access!(:read, :admin_commerce)
+            offering = lookup
+            picklist = Suma::Commerce::OfferingPicklist.new(offering).build
+            csv = Suma::Commerce::OfferingPicklist::Exporter.new(picklist.order_items).to_csv
+            prepare_csv_body(csv, "picklist-order-items-#{offering.id}.csv", attachment: true)
+          end
+        end
       end
     end
   end

@@ -1,10 +1,12 @@
 import api from "../api";
 import AdminLink from "../components/AdminLink";
 import Link from "../components/Link";
+import SimpleTable from "../components/SimpleTable";
 import useErrorSnackbar from "../hooks/useErrorSnackbar";
 import useAsyncFetch from "../shared/react/useAsyncFetch";
 import useClientsideSearchParams from "../shared/react/useClientsideSearchParams";
 import "./OfferingPickListPage.css";
+import DownloadIcon from "@mui/icons-material/Download";
 import {
   FormControl,
   InputLabel,
@@ -13,9 +15,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { alpha, styled } from "@mui/material/styles";
-import { DataGrid, gridClasses } from "@mui/x-data-grid";
-import get from "lodash/get";
+import IconButton from "@mui/material/IconButton";
 import isEmpty from "lodash/isEmpty";
 import keyBy from "lodash/keyBy";
 import map from "lodash/map";
@@ -113,6 +113,10 @@ export default function OfferingPickListPage() {
       });
     });
   });
+  const orderItemDownloadUrl = api.makeUrl(
+    `/adminapi/v1/commerce_offerings/${id}/picklist/download/order_items`,
+    {}
+  );
   return (
     <>
       {!isEmpty(picklist) && (
@@ -141,180 +145,76 @@ export default function OfferingPickListPage() {
                 {selectFilterMenuItems(fulfillmentChoices, true)}
               </Select>
             </FormControl>
+            <IconButton href={orderItemDownloadUrl.toString()}>
+              <DownloadIcon />
+            </IconButton>
           </Stack>
-          <StripedDataGrid
-            columns={[
-              {
-                field: "product",
-                headerName: "Product",
-                width: 250,
-                renderCell: ({ value }) => (
-                  <AdminLink key="id" model={value}>
-                    {value.name}
-                  </AdminLink>
-                ),
-                sortComparator: nameComparator,
-              },
-              {
-                field: "quantity",
-                headerName: "Qty",
-                width: 50,
-              },
-            ]}
+          <SimpleTable
+            className="picklist-table"
+            headers={["Product", "Qty"]}
             rows={Object.entries(productIdsAndQuantities).map(([pid, quantity]) => ({
               product: productsById[pid],
               quantity,
             }))}
-            getRowId={(row) => row.product.id}
-            {...commonTableProps}
-          />
-          <StripedDataGrid
-            columns={[
-              {
-                field: "product",
-                headerName: "Product",
-                width: 250,
-                renderCell: ({ value }) => (
-                  <AdminLink model={value} title={value}>
-                    {value.name}
-                  </AdminLink>
-                ),
-                sortComparator: nameComparator,
-              },
-              {
-                field: "fulfillmentOption",
-                headerName: "Fulfillment",
-                width: 350,
-                renderCell: ({ value }) => (value ? value.description : "-"),
-              },
-              {
-                field: "quantity",
-                headerName: "Qty",
-                width: 50,
-              },
+            getKey={(row) => row.product.id}
+            toCells={(row) => [
+              <AdminLink key="product" model={row.product}>
+                {row.product.name}
+              </AdminLink>,
+              row.quantity,
             ]}
-            rows={fulfillmentAndProductQuantityRows}
-            getRowId={(row) => `${row.product.id}-${row.fulfillmentOption?.id || 0}`}
-            {...commonTableProps}
+            tableProps={{ size: "small" }}
           />
-          <StripedDataGrid
-            columns={[
-              {
-                field: "serial",
-                headerName: "Serial",
-                width: 60,
-              },
-              {
-                field: "member",
-                headerName: "Member",
-                width: 125,
-                renderCell: ({ value }) => (
-                  <AdminLink model={value} title={value}>
-                    {value.name}
-                  </AdminLink>
-                ),
-                sortComparator: nameComparator,
-              },
-              {
-                field: "member.phone",
-                headerName: "Phone",
-                width: 125,
-                valueGetter: ({ row }) => row.member.formattedPhone,
-              },
-              {
-                field: "member.phoneLast4",
-                headerName: "Phone (last 4)",
-                width: 125,
-                valueGetter: ({ row }) => row.member.phoneLast4,
-              },
-              {
-                field: "quantity",
-                headerName: "Qty",
-                width: 50,
-              },
-              {
-                field: "offeringProduct",
-                headerName: "Product",
-                width: 200,
-                renderCell: ({ value }) => (
-                  <AdminLink model={value} title={value}>
-                    {value.product.name}
-                  </AdminLink>
-                ),
-                sortComparator: newLocaleComparator("product.name"),
-              },
-              {
-                field: "fulfillmentOption",
-                headerName: "Fulfillment",
-                width: 250,
-                renderCell: ({ value }) => (value ? value.description : "-"),
-              },
-              {
-                field: "status",
-                headerName: "Status",
-                width: 100,
-              },
+          <SimpleTable
+            className="picklist-table"
+            headers={["Product", "Fulfillment", "Qty"]}
+            rows={fulfillmentAndProductQuantityRows}
+            getKey={(row) => `${row.product.id}-${row.fulfillmentOption?.id || 0}`}
+            toCells={(row) => [
+              <AdminLink key="product" model={row.product} title={row.product}>
+                {row.product.name}
+              </AdminLink>,
+              row.fulfillmentOption ? row.fulfillmentOption.description : "-",
+              row.quantity,
+            ]}
+            tableProps={{ size: "small" }}
+          />
+          <SimpleTable
+            className="picklist-table"
+            headers={[
+              "Serial",
+              "Member",
+              "Phone",
+              "Phone (last 4)",
+              "Qty",
+              "Product",
+              "Fulfillment",
+              "Status",
             ]}
             rows={matchingItems}
-            getRowId={(row) => row.id}
-            {...commonTableProps}
+            getKey={(row) => row.id}
+            toCells={(row) => [
+              row.serial,
+              <AdminLink key="member" model={row.member} title={row.member}>
+                {row.member.name}
+              </AdminLink>,
+              row.member.formattedPhone,
+              row.member.phoneLast4,
+              row.quantity,
+              <AdminLink
+                key="product"
+                model={row.offeringProduct}
+                title={row.offeringProduct}
+              >
+                {row.offeringProduct.product.name}
+              </AdminLink>,
+              row.fulfillmentOption ? row.fulfillmentOption.description : "-",
+              row.status,
+            ]}
+            tableProps={{ size: "small" }}
           />
         </>
       )}
     </>
   );
 }
-
-function newLocaleComparator(f) {
-  return (a, b) => get(a, f).localeCompare(get(b, f));
-}
-const nameComparator = newLocaleComparator("name");
-
-const commonTableProps = {
-  getRowClassName: ({ indexRelativeToCurrentPage }) =>
-    indexRelativeToCurrentPage % 2 === 0 ? "even" : "odd",
-  sx: {
-    "& .MuiDataGrid-cell > *": {
-      overflow: "hidden!important",
-      textOverflow: "ellipsis!important",
-    },
-  },
-  density: "compact",
-  autoHeight: true,
-  hideFooter: true,
-};
-
-const ODD_OPACITY = 0.2;
-const StripedDataGrid = styled(DataGrid)(({ theme }) => ({
-  marginBottom: theme.spacing(3),
-  [`& .${gridClasses.row}.even`]: {
-    backgroundColor: theme.palette.grey[200],
-    "&:hover, &.Mui-hovered": {
-      backgroundColor: alpha(theme.palette.secondary.main, ODD_OPACITY),
-      "@media (hover: none)": {
-        backgroundColor: "transparent",
-      },
-    },
-    "&.Mui-selected": {
-      backgroundColor: alpha(
-        theme.palette.secondary.main,
-        ODD_OPACITY + theme.palette.action.selectedOpacity
-      ),
-      "&:hover, &.Mui-hovered": {
-        backgroundColor: alpha(
-          theme.palette.secondary.main,
-          ODD_OPACITY +
-            theme.palette.action.selectedOpacity +
-            theme.palette.action.hoverOpacity
-        ),
-        // Reset on touch devices, it doesn't add specificity
-        "@media (hover: none)": {
-          backgroundColor: alpha(
-            theme.palette.secondary.main,
-            ODD_OPACITY + theme.palette.action.selectedOpacity
-          ),
-        },
-      },
-    },
-  },
-}));

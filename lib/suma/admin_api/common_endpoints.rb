@@ -226,10 +226,8 @@ module Suma::AdminAPI::CommonEndpoints
         ds = dataset.call(ds) if dataset
         if params[:download]
           csv = exporter.new(ds).to_csv
-          env["api.format"] = :binary
-          content_type "text/csv"
-          body csv
-          header["Content-Disposition"] = "attachment; filename=suma-members-export.csv"
+          filename = model_type.name.gsub("::", "-").downcase + "-export.csv"
+          prepare_csv_body(csv, filename, attachment: true)
         else
           ds = paginate(ds, params)
           present_collection ds, with: entity

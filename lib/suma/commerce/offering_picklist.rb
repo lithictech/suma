@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "suma/exporter"
+
 class Suma::Commerce::OfferingPicklist
   class OrderItem
     attr_reader :id, :quantity, :serial, :member, :offering_product, :fulfillment_option, :status
@@ -30,5 +32,21 @@ class Suma::Commerce::OfferingPicklist
       @order_items << oi
     end
     return self
+  end
+
+  # CSV columns mirror the 'order items' table shown in the admin UI.
+  class Exporter < Suma::Exporter
+    def headers
+      return [
+        ["Serial", lambda(&:serial)],
+        ["Member", ->(oi) { oi.member.name }],
+        ["Phone", ->(oi) { oi.member.us_phone }],
+        ["PhoneLast4", ->(oi) { oi.member.phone_last4 }],
+        ["Qty", lambda(&:quantity)],
+        ["Product", ->(oi) { oi.offering_product.product.name_string }],
+        ["Fulfillment", ->(oi) { oi.fulfillment_option&.description_string || "-" }],
+        ["Status", lambda(&:status)],
+      ]
+    end
   end
 end

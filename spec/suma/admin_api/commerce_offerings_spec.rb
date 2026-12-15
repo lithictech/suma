@@ -325,4 +325,40 @@ RSpec.describe Suma::AdminAPI::CommerceOfferings, :db do
       expect(last_response).to have_json_body.that_includes(error: include(code: "role_check"))
     end
   end
+
+  describe "GET /v1/commerce_offering/:id/picklist/download/order_items" do
+    it "downloads a csv of order items with the same columns as the admin UI" do
+      order = Suma::Fixtures.order.as_purchased_by(admin).create
+      o = order.checkout.cart.offering
+
+      get "/v1/commerce_offerings/#{o.id}/picklist/download/order_items"
+
+      expect(last_response).to have_status(200)
+      expect(last_response.headers).to include(
+        "Content-Type" => "text/csv; charset=utf-8",
+        "Content-Disposition" => "attachment; filename=picklist-order-items-#{o.id}.csv",
+      )
+      expect(last_response.body).to start_with("\xEF\xBB\xBF")
+      rows = CSV.parse(last_response.body.delete_prefix("\xEF\xBB\xBF"))
+      expect(rows.first).to eq(
+        ["Serial", "Member", "Phone", "PhoneLast4", "Qty", "Product", "Fulfillment", "Status"],
+      )
+      expect(rows[1]).to include(order.serial)
+    end
+
+    it "403s if offering does not exist" do
+      get "/v1/commerce_offerings/0/picklist/download/order_items"
+
+      expect(last_response).to have_status(403)
+    end
+
+    it "errors without role access" do
+      replace_roles(admin, Suma::Role.cache.noop_admin)
+
+      get "/v1/commerce_offerings/1/picklist/download/order_items"
+
+      expect(last_response).to have_status(403)
+      expect(last_response).to have_json_body.that_includes(error: include(code: "role_check"))
+    end
+  end
 end
