@@ -214,6 +214,40 @@ RSpec.describe "Suma::Commerce::Order", :db do
         quantity_on_hand: 4, quantity_pending_fulfillment: 2,
       )
     end
+
+    it "restores quantity pending fulfillment when reopening a canceled, not-fulfilled order" do
+      order.cancel
+      order.save_changes
+      expect(limited_product.inventory.refresh).to have_attributes(quantity_pending_fulfillment: 1)
+
+      expect(order).to transition_on(:reopen).to("open")
+      expect(limited_product.inventory.refresh).to have_attributes(
+        quantity_on_hand: 4, quantity_pending_fulfillment: 2,
+      )
+    end
+
+    it "restores quantity pending fulfillment when completing a canceled, not-fulfilled order" do
+      order.cancel
+      order.save_changes
+      expect(limited_product.inventory.refresh).to have_attributes(quantity_pending_fulfillment: 1)
+
+      expect(order).to transition_on(:complete).to("completed")
+      expect(limited_product.inventory.refresh).to have_attributes(
+        quantity_on_hand: 4, quantity_pending_fulfillment: 2,
+      )
+    end
+
+    it "does not modify quantity when reopening a canceled order that was already fulfilled" do
+      order.fulfillment_status = "fulfilled"
+      order.cancel
+      order.save_changes
+      expect(limited_product.inventory.refresh).to have_attributes(quantity_pending_fulfillment: 2)
+
+      expect(order).to transition_on(:reopen).to("open")
+      expect(limited_product.inventory.refresh).to have_attributes(
+        quantity_on_hand: 4, quantity_pending_fulfillment: 2,
+      )
+    end
   end
 
   describe "OrderAuditLog" do
