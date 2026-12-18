@@ -3,6 +3,7 @@ import AdminLink from "../components/AdminLink";
 import AuditLogs from "../components/AuditLogs";
 import ChargeDetailGrid from "../components/ChargeDetailGrid";
 import DetailGrid from "../components/DetailGrid";
+import OrderFulfillmentOptionEditor from "../components/OrderFulfillmentOptionEditor";
 import RelatedListRemote from "../components/RelatedListRemote";
 import ResourceDetail from "../components/ResourceDetail";
 import StateMachineProcessor from "../components/StateMachineProcessor";
@@ -50,7 +51,7 @@ export default function OrderDetailPage() {
         },
       ]}
     >
-      {(model) => [
+      {(model, setModel) => [
         <DetailGrid
           title="Checkout Details"
           properties={[
@@ -69,13 +70,24 @@ export default function OrderDetailPage() {
               label: "Instrument",
               value: model.checkout.paymentInstrument?.label,
             },
+          ]}
+        />,
+        <DetailGrid
+          title="Fulfillment"
+          properties={[
             {
-              label: "Fulfillment (En)",
+              label: "Text (En)",
               value: model.checkout.fulfillmentOption?.description.en,
             },
             {
-              label: "Fulfillment (Es)",
+              label: "Text (Es)",
               value: model.checkout.fulfillmentOption?.description.es,
+            },
+            {
+              label: "Change",
+              children: (
+                <OrderFulfillmentOptionEditor order={model} onUpdated={setModel} />
+              ),
             },
           ]}
         />,

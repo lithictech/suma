@@ -46,6 +46,19 @@ RSpec.describe "Suma::Commerce::Order", :db do
       order.checkout.fulfillment_option.soft_delete
       expect(order.fulfillment_options_for_editing).to have_same_ids_as(*offering.fulfillment_options)
     end
+
+    describe "unrestricted" do
+      it "shows checkout options regardless of order/fulfillment status" do
+        order.fulfillment_status = "fulfilled"
+        order.order_status = "completed"
+        expect(order.fulfillment_options_for_unrestricted_editing).to have_same_ids_as(*offering.fulfillment_options)
+      end
+
+      it "includes the current option even if it is deleted" do
+        order.checkout.fulfillment_option.soft_delete
+        expect(order.fulfillment_options_for_unrestricted_editing).to have_same_ids_as(*offering.fulfillment_options)
+      end
+    end
   end
 
   describe "fulfillment_option_editable?" do

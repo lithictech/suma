@@ -101,4 +101,37 @@ RSpec.describe Suma::AdminAPI::CommerceOrders, :db do
       expect(last_response).to have_json_body.that_includes(id: o.id, order_status: "completed")
     end
   end
+
+  describe "POST /v1/commerce_orders/:id/fulfillment_option" do
+    it "changes the order's fulfillment option" do
+      o = Suma::Fixtures.order.as_purchased_by(admin).create
+      newopt = Suma::Fixtures.offering_fulfillment_option(offering: o.checkout.cart.offering).create
+
+      post "/v1/commerce_orders/#{o.id}/fulfillment_option", fulfillment_option_id: newopt.id
+
+      expect(last_response).to have_status(200)
+      expect(last_response).to have_json_body.
+        that_includes(checkout: include(fulfillment_option: include(id: newopt.id)))
+      expect(o.refresh.checkout.refresh.fulfillment_option).to be === newopt
+    end
+
+    it "is not gated by order or fulfillment status" do
+      o = Suma::Fixtures.order.as_purchased_by(admin).claimed.create
+      newopt = Suma::Fixtures.offering_fulfillment_option(offering: o.checkout.cart.offering).create
+
+      post "/v1/commerce_orders/#{o.id}/fulfillment_option", fulfillment_option_id: newopt.id
+
+      expect(last_response).to have_status(200)
+      expect(o.refresh.checkout.refresh.fulfillment_option).to be === newopt
+    end
+
+    it "400s for a fulfillment option belonging to another offering" do
+      o = Suma::Fixtures.order.as_purchased_by(admin).create
+      otheropt = Suma::Fixtures.offering_fulfillment_option.create
+
+      post "/v1/commerce_orders/#{o.id}/fulfillment_option", fulfillment_option_id: otheropt.id
+
+      expect(last_response).to have_status(400)
+    end
+  end
 end

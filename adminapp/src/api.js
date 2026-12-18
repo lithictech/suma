@@ -350,6 +350,8 @@ export default {
     get(`/adminapi/v1/commerce_orders`, data, ...args),
   getCommerceOrder: ({ id, ...data }, ...args) =>
     get(`/adminapi/v1/commerce_orders/${id}`, data, ...args),
+  updateCommerceOrderFulfillmentOption: ({ id, ...data }, ...args) =>
+    post(`/adminapi/v1/commerce_orders/${id}/fulfillment_option`, data, ...args),
 
   getMessageDeliveries: (data, ...args) =>
     get(`/adminapi/v1/message_deliveries`, data, ...args),
