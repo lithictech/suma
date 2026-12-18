@@ -153,8 +153,16 @@ class Suma::Commerce::Order < Suma::Postgres::Model(:commerce_orders)
 
   def rel_admin_link = "/order/#{self.id}"
 
+  # Fulfillment options that a user can choose from when they edit an order.
+  # Empty if the order is not unfulfilled.
   def fulfillment_options_for_editing
     return [] unless self.unfulfilled?
+    return self.fulfillment_options_for_unrestricted_editing
+  end
+
+  # Unrestrictedd version of +fulfillment_options_for_editing+,
+  # used for admins and other updates.
+  def fulfillment_options_for_unrestricted_editing
     opts = self.checkout.available_fulfillment_options
     if (checkout_opt = self.checkout.fulfillment_option) && opts.none? { |opt| opt === checkout_opt }
       opts.prepend(checkout_opt)
