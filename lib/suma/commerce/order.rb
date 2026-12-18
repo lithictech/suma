@@ -73,13 +73,18 @@ class Suma::Commerce::Order < Suma::Postgres::Model(:commerce_orders)
     state :open, :completed, :canceled
 
     event :complete do
-      transition open: :completed
+      transition [:open, :canceled] => :completed
     end
 
     event :cancel do
       transition [:open, :completed] => :canceled
     end
     after_transition on: :cancel, do: :after_order_canceled
+
+    event :reopen do
+      transition canceled: :open
+    end
+    after_transition canceled: [:open, :completed], do: :after_order_uncanceled
 
     after_transition(&:commit_audit_log)
     after_failure(&:commit_audit_log)
@@ -139,10 +144,13 @@ class Suma::Commerce::Order < Suma::Postgres::Model(:commerce_orders)
 
   def checkout_items_dataset = self.checkout.items_dataset
 
-  def after_order_canceled
+  def after_order_canceled = _adjust_inventory_for_cancelation(-1)
+  def after_order_uncanceled = _adjust_inventory_for_cancelation(1)
+
+  private def _adjust_inventory_for_cancelation(mult)
     return if self.fulfillment_status == "fulfilled"
     self.items_and_product_inventories.each do |ci, inv|
-      inv.quantity_pending_fulfillment -= ci.quantity
+      inv.quantity_pending_fulfillment += (ci.quantity * mult)
       inv.save_changes
     end
   end
